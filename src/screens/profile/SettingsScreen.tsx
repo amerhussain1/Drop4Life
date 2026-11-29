@@ -1,0 +1,190 @@
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { AppButton } from '../../components/common/AppButton';
+import { AppCard } from '../../components/common/AppCard';
+import { AppHeader } from '../../components/common/AppHeader';
+import { AppIcon, type IconName } from '../../components/common/AppIcon';
+import { Screen } from '../../components/common/Screen';
+import { useAuth } from '../../hooks/useAuth';
+import { useLocation } from '../../hooks/useLocation';
+import { radius, spacing, typography, useTheme, type ThemeMode } from '../../theme';
+import type { AppNavigation } from '../../app/navigation/navigationTypes';
+import { env } from '../../utils/config';
+import { formatLocationFreshness } from '../../utils/dateTime';
+
+const APPEARANCE: Array<{ mode: ThemeMode; label: string; icon: IconName }> = [
+  { mode: 'system', label: 'System', icon: 'settings' },
+  { mode: 'light', label: 'Light', icon: 'sun' },
+  { mode: 'dark', label: 'Dark', icon: 'moon' },
+];
+
+export function SettingsScreen() {
+  const navigation = useNavigation<AppNavigation>();
+  const { deleteMyData } = useAuth();
+  const { location, loading, error, shareGps, stopSharing, clearError } = useLocation();
+  const { colors, mode, setMode, scheme } = useTheme();
+
+  const confirmDelete = () => {
+    Alert.alert(
+      'Remove my app data?',
+      'This deletes your profile, location, requests and reviews from Drop4Life. Deleting your Supabase Auth account remains a manual support task.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove data', style: 'destructive', onPress: () => void deleteMyData() },
+      ],
+    );
+  };
+
+  return (
+    <Screen>
+      <AppHeader
+        title="Settings"
+        subtitle="Appearance, privacy and account controls"
+        eyebrow="PREFERENCES"
+        showBack
+      />
+
+      <AppCard style={styles.card}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
+        <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+          System follows your device automatically. Currently showing {scheme} mode.
+        </Text>
+        <View style={styles.appearanceRow}>
+          {APPEARANCE.map(option => {
+            const selected = mode === option.mode;
+            return (
+              <Pressable
+                key={option.mode}
+                accessibilityRole="button"
+                accessibilityLabel={`${option.label} appearance`}
+                accessibilityState={{ selected }}
+                onPress={() => setMode(option.mode)}
+                style={({ pressed }) => [
+                  styles.appearanceOption,
+                  {
+                    backgroundColor: selected ? colors.primarySoft : colors.surface,
+                    borderColor: selected ? colors.primary : colors.border,
+                  },
+                  pressed && styles.pressed,
+                ]}>
+                <AppIcon
+                  name={option.icon}
+                  color={selected ? colors.primaryStrong : colors.textMuted}
+                  size={20}
+                />
+                <Text
+                  style={[
+                    styles.appearanceLabel,
+                    { color: selected ? colors.primaryStrong : colors.textMuted },
+                  ]}>
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </AppCard>
+
+      <AppCard style={styles.card}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Profile</Text>
+        <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+          Update your display name, username, phone number or blood group.
+        </Text>
+        <AppButton
+          title="Edit profile"
+          onPress={() => navigation.navigate('EditProfile')}
+          variant="outline"
+          icon="edit"
+        />
+      </AppCard>
+
+      <Text style={[styles.section, { color: colors.primaryStrong }]}>LOCATION AND PRIVACY</Text>
+      <AppCard>
+        {location ? (
+          <View style={styles.detailRow}>
+            <AppIcon name="location" color={colors.primary} size={20} />
+            <View style={styles.detailCopy}>
+              <Text style={[styles.detailTitle, { color: colors.text }]}>
+                {location.source === 'manual' ? 'Manually selected location' : 'Device GPS'}
+              </Text>
+              <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+                {formatLocationFreshness(location.capturedAt)} · Sharing: {location.sharingMode}
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+            Location sharing is off. No coordinates are stored.
+          </Text>
+        )}
+        {error ? <Text style={[styles.error, { color: colors.error }]}>{error}</Text> : null}
+        <AppButton
+          title="Share device GPS"
+          onPress={() => { clearError(); void shareGps(); }}
+          loading={loading}
+          icon="location"
+        />
+        <AppButton
+          title="Choose location manually"
+          onPress={() => navigation.navigate('ManualLocation')}
+          variant="outline"
+          icon="search"
+        />
+        {location ? (
+          <AppButton title="Stop sharing and delete location" onPress={() => void stopSharing()} variant="danger" />
+        ) : null}
+        <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+          Background location is not enabled in this version.
+        </Text>
+      </AppCard>
+
+      <Text style={[styles.section, { color: colors.primaryStrong }]}>NOTIFICATIONS</Text>
+      <AppCard>
+        <View style={styles.detailRow}>
+          <AppIcon name="bell" color={colors.primary} size={20} />
+          <View style={styles.detailCopy}>
+            <Text style={[styles.detailTitle, { color: colors.text }]}>In-app status updates</Text>
+            <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+              Push notifications are not configured in version 1.
+            </Text>
+          </View>
+        </View>
+        <Text style={[styles.meta, { color: colors.textMuted }]}>
+          Gemini assistant: {env.enableGeminiAssistant ? 'enabled' : 'disabled'}
+        </Text>
+      </AppCard>
+
+      <Text style={[styles.section, { color: colors.primaryStrong }]}>ACCOUNT DATA</Text>
+      <AppCard>
+        <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
+          Removing app data cannot be undone. Your Supabase Auth account must be deleted separately.
+        </Text>
+        <AppButton title="Remove my app data" onPress={confirmDelete} variant="danger" icon="logout" />
+      </AppCard>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { marginBottom: spacing.lg },
+  section: { ...typography.eyebrow, marginTop: spacing.lg, marginBottom: spacing.sm },
+  sectionTitle: { ...typography.h3 },
+  sectionHint: { ...typography.caption, marginTop: spacing.xs, marginBottom: spacing.md },
+  appearanceRow: { flexDirection: 'row', gap: spacing.sm },
+  appearanceOption: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  appearanceLabel: { ...typography.small },
+  detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.md },
+  detailCopy: { flex: 1 },
+  detailTitle: { ...typography.bodyStrong },
+  error: { ...typography.caption, marginBottom: spacing.sm },
+  meta: { ...typography.small, marginTop: spacing.sm },
+  pressed: { opacity: 0.8 },
+});

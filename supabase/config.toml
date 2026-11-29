@@ -1,0 +1,18 @@
+project_id = "drop4life"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+
+[studio]
+enabled = true
+
+[functions.opencage-geocode]
+verify_jwt = true
+
+[functions.gemini-assistant]
+verify_jwt = true
