@@ -15,8 +15,8 @@ export type RootStackParamList = {
   BloodGroup: undefined;
   LocationIntro: undefined;
   GPSSetup: undefined;
-  ManualLocation: undefined;
-  LocationConfirm: { place: PlaceSelection };
+  ManualLocation: { returnToPrevious?: boolean } | undefined;
+  LocationConfirm: { place: PlaceSelection; returnToPrevious?: boolean };
   Home: undefined;
   Search: undefined;
   Requests: undefined;

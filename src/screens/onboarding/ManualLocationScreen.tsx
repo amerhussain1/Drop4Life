@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -12,12 +12,14 @@ import { LoadingView } from '../../components/common/LoadingView';
 import { Screen } from '../../components/common/Screen';
 import { searchPlaces } from '../../services/geocoding/geocodingService';
 import type { PlaceSelection } from '../../types/donor';
-import type { AppNavigation } from '../../app/navigation/navigationTypes';
+import type { AppNavigation, RootStackParamList } from '../../app/navigation/navigationTypes';
 import { spacing, typography, useTheme } from '../../theme';
 
 export function ManualLocationScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation<AppNavigation>();
+  const route = useRoute<RouteProp<RootStackParamList, 'ManualLocation'>>();
+  const returnToPrevious = route.params?.returnToPrevious ?? false;
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceSelection[]>([]);
   const [loading, setLoading] = useState(false);
@@ -69,7 +71,7 @@ export function ManualLocationScreen() {
       {results.map(place => (
         <AppCard
           key={place.placeId}
-          onPress={() => navigation.navigate('LocationConfirm', { place })}
+          onPress={() => navigation.navigate('LocationConfirm', { place, returnToPrevious })}
           accessibilityLabel={`Select ${place.label}`}>
           <Text style={[styles.label, { color: colors.text }]}>{place.label}</Text>
           <Text style={[styles.meta, { color: colors.textMuted }]}>

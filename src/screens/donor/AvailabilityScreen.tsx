@@ -95,7 +95,7 @@ export function AvailabilityScreen() {
         />
         <AppButton
           title="Choose location manually"
-          onPress={() => navigation.navigate('ManualLocation')}
+          onPress={() => navigation.navigate('ManualLocation', { returnToPrevious: true })}
           variant="outline"
           icon="search"
         />

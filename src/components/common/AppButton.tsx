@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { elevation, radius, spacing, typography, useTheme } from '../../theme';
 import { AppIcon, type IconName } from './AppIcon';
 
@@ -13,6 +13,8 @@ interface Props {
   accessibilityLabel?: string;
   icon?: IconName;
   fullWidth?: boolean;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export function AppButton({
@@ -24,6 +26,8 @@ export function AppButton({
   accessibilityLabel,
   icon,
   fullWidth = true,
+  style,
+  textStyle,
 }: Props) {
   const { colors } = useTheme();
   const isDisabled = disabled || loading;
@@ -72,6 +76,7 @@ export function AppButton({
       style={({ pressed }) => [
         styles.button,
         fullWidth && styles.fullWidth,
+        style,
         {
           backgroundColor: tone.background,
           borderColor: tone.border,
@@ -85,7 +90,9 @@ export function AppButton({
       ) : (
         <View style={styles.content}>
           {icon ? <AppIcon name={icon} color={tone.text} size={18} stroke={2} /> : null}
-          <Text style={[styles.text, { color: tone.text }, icon && styles.textWithIcon]}>{title}</Text>
+          <Text style={[styles.text, { color: tone.text }, icon && styles.textWithIcon, textStyle]}>
+            {title}
+          </Text>
         </View>
       )}
     </Pressable>

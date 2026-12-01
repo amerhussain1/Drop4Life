@@ -21,6 +21,8 @@ import { SettingsScreen } from '../../screens/profile/SettingsScreen';
 import { HelpScreen } from '../../screens/support/HelpScreen';
 import { PrivacyScreen } from '../../screens/support/PrivacyScreen';
 import { SafetyScreen } from '../../screens/support/SafetyScreen';
+import { ManualLocationScreen } from '../../screens/onboarding/ManualLocationScreen';
+import { LocationConfirmScreen } from '../../screens/onboarding/LocationConfirmScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -74,6 +76,8 @@ export function RootNavigator() {
       <Stack.Screen key="help" name="Help" component={HelpScreen} />,
       <Stack.Screen key="privacy" name="Privacy" component={PrivacyScreen} />,
       <Stack.Screen key="safety" name="Safety" component={SafetyScreen} />,
+      <Stack.Screen key="manual-location" name="ManualLocation" component={ManualLocationScreen} />,
+      <Stack.Screen key="location-confirm" name="LocationConfirm" component={LocationConfirmScreen} />,
     ];
   }
 

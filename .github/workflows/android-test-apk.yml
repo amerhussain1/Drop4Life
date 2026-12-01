@@ -1,0 +1,133 @@
+name: Build Android test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build signed release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      # Public client configuration. These are publishable values (safe in an
+      # APK when RLS is enabled); override with repository secrets to use a
+      # different hosted Supabase project.
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://txmhsafbwiawxuqarxmr.supabase.co' }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_ygZpkd6VcQfvJfGnlXkXtA_-64MWAl7' }}
+      GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+      APP_ENV: staging
+      # Test-only signing key generated on the runner; never committed.
+      TEST_KEYSTORE_PASSWORD: drop4life-test-pass
+      TEST_KEY_ALIAS: drop4life-test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install JavaScript dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Write public Supabase client configuration
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY must be set (repository secrets or fallback values)."
+            exit 1
+          fi
+          cat > .env <<EOF
+          SUPABASE_URL=${SUPABASE_URL}
+          SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+          APP_ENV=${APP_ENV}
+          APP_DEFAULT_COUNTRY=Pakistan
+          APP_DEFAULT_CITY=Multan
+          APP_DEFAULT_SEARCH_RADIUS_KM=5
+          APP_MAX_SEARCH_RADIUS_KM=50
+          GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}
+          ENABLE_BACKGROUND_LOCATION=false
+          ENABLE_GEMINI_ASSISTANT=true
+          EOF
+
+      - name: Generate test signing key
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore "${RUNNER_TEMP}/drop4life-test.keystore" \
+            -alias "${TEST_KEY_ALIAS}" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storetype PKCS12 \
+            -storepass "${TEST_KEYSTORE_PASSWORD}" \
+            -keypass "${TEST_KEYSTORE_PASSWORD}" \
+            -dname "CN=Drop4Life Test, OU=FYP, O=Drop4Life, L=Multan, ST=Punjab, C=PK"
+
+      - name: Build release APK with bundled JavaScript
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="${RUNNER_TEMP}/drop4life-test.keystore" \
+            -Pandroid.injected.signing.store.password="${TEST_KEYSTORE_PASSWORD}" \
+            -Pandroid.injected.signing.key.alias="${TEST_KEY_ALIAS}" \
+            -Pandroid.injected.signing.key.password="${TEST_KEYSTORE_PASSWORD}"
+
+      - name: Verify signature and bundled JavaScript
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "${APK}"
+          unzip -l "${APK}" | grep -q "assets/index.android.bundle" \
+            || { echo "::error::JavaScript bundle is missing from the APK."; exit 1; }
+          "${ANDROID_HOME}/build-tools/37.0.0/apksigner" verify --verbose "${APK}"
+          mkdir -p artifacts
+          cp "${APK}" artifacts/Drop4Life-test.apk
+          ls -lh artifacts/Drop4Life-test.apk
+          {
+            echo "### Drop4Life Android test APK"
+            echo ""
+            echo "- Signed with an ephemeral test key"
+            echo "- Hosted Supabase URL: \`${SUPABASE_URL}\`"
+            echo "- Artifact: \`Drop4Life-Android\` → \`Drop4Life-test.apk\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Drop4Life-Android
+          path: artifacts/Drop4Life-test.apk
+          if-no-files-found: error
+          retention-days: 14

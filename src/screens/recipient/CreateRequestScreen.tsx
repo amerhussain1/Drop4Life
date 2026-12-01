@@ -73,13 +73,15 @@ export function CreateRequestScreen() {
             Urgency is a request label, not a medical assessment.
           </Text>
           <View style={styles.urgencyRow}>
-            {URGENCIES.map((urgency, index) => (
+            {URGENCIES.map(urgency => (
               <AppButton
                 key={urgency}
                 title={urgency.charAt(0).toUpperCase() + urgency.slice(1)}
                 onPress={() => setValue('urgency', urgency)}
                 variant={values.urgency === urgency ? 'primary' : 'outline'}
-                icon={index === 2 ? 'shield' : index === 1 ? 'bell' : 'check'}
+                fullWidth={false}
+                style={styles.urgencyButton}
+                textStyle={styles.urgencyText}
               />
             ))}
           </View>
@@ -111,4 +113,6 @@ const styles = StyleSheet.create({
   label: { ...typography.bodyStrong },
   hint: { ...typography.caption, marginTop: spacing.xxs, marginBottom: spacing.sm },
   urgencyRow: { flexDirection: 'row', gap: spacing.sm },
+  urgencyButton: { flex: 1, paddingHorizontal: spacing.xs, marginBottom: 0 },
+  urgencyText: { fontSize: 13, letterSpacing: 0 },
 });

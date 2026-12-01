@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp, StackActions } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -31,6 +31,10 @@ export function LocationConfirmScreen() {
       locationMode: 'manual',
       preferredCityId: null,
     });
+    if (route.params.returnToPrevious) {
+      // LocationConfirm and ManualLocation were pushed on top of the caller.
+      navigation.dispatch(StackActions.pop(2));
+    }
   };
 
   return (

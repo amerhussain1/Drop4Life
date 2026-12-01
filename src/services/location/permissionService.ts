@@ -1,9 +1,26 @@
+import Geolocation from '@react-native-community/geolocation';
 import { Linking, PermissionsAndroid, Platform } from 'react-native';
 
 export type LocationPermissionOutcome = 'granted' | 'denied' | 'never_ask_again';
 
+function requestIosAuthorization(): Promise<LocationPermissionOutcome> {
+  return new Promise(resolve => {
+    try {
+      Geolocation.requestAuthorization(
+        () => resolve('granted'),
+        () => resolve('denied'),
+      );
+    } catch {
+      resolve('denied');
+    }
+  });
+}
+
 /** Explain why location is needed BEFORE the Android runtime dialog. */
 export async function requestLocationPermission(): Promise<LocationPermissionOutcome> {
+  if (Platform.OS === 'ios') {
+    return requestIosAuthorization();
+  }
   if (Platform.OS !== 'android') {
     return 'denied';
   }
@@ -19,6 +36,14 @@ export async function requestLocationPermission(): Promise<LocationPermissionOut
     },
   );
   if (result === PermissionsAndroid.RESULTS.GRANTED) {
+    return 'granted';
+  }
+  // Android 12+ lets users pick approximate location. If coarse access was
+  // granted we can still resolve a (less precise) position.
+  const coarseGranted = await PermissionsAndroid.check(
+    PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+  );
+  if (coarseGranted) {
     return 'granted';
   }
   if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {

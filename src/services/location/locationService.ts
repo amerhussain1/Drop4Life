@@ -1,4 +1,5 @@
 import Geolocation from '@react-native-community/geolocation';
+import { Platform } from 'react-native';
 import { supabase } from '../supabase/client';
 import { mapSavedLocation } from '../supabase/mappers';
 import { readDemoState, writeDemoState } from '../storage/demoStorage';
@@ -19,8 +20,41 @@ export class LocationError extends Error {
   }
 }
 
-/** Foreground GPS only. Accuracy and timestamp are captured, never invented. */
-export function getCurrentPosition(): Promise<LocationCoordinates> {
+let configurationApplied = false;
+
+/**
+ * The geolocation module must be configured once per app process. We request
+ * permissions ourselves (see permissionService) so the library never prompts
+ * on its own, and on Android we use the platform LocationManager because it
+ * works without Google Play Services (including most emulators).
+ */
+function ensureGeolocationConfiguration() {
+  if (configurationApplied) {
+    return;
+  }
+  try {
+    Geolocation.setRNConfiguration({
+      skipPermissionRequests: true,
+      authorizationLevel: 'whenInUse',
+      locationProvider: Platform.OS === 'android' ? 'android' : 'auto',
+      enableBackgroundLocationUpdates: false,
+    });
+    configurationApplied = true;
+  } catch {
+    // Keep the flag false so a later attempt can retry configuration.
+  }
+}
+
+interface PositionOptions {
+  enableHighAccuracy: boolean;
+  timeout: number;
+  maximumAge: number;
+}
+
+function getPositionOnce(
+  options: PositionOptions,
+  maxAccuracyMeters: number,
+): Promise<LocationCoordinates> {
   return new Promise((resolve, reject) => {
     Geolocation.getCurrentPosition(
       position => {
@@ -29,8 +63,13 @@ export function getCurrentPosition(): Promise<LocationCoordinates> {
           reject(new LocationError('No usable GPS position was returned.', 'unavailable'));
           return;
         }
-        if (accuracy !== null && accuracy > 200) {
-          reject(new LocationError('GPS accuracy is too low. Try again or choose manually.', 'accuracy'));
+        if (typeof accuracy === 'number' && accuracy > maxAccuracyMeters) {
+          reject(
+            new LocationError(
+              'GPS accuracy is too low. Move near a window or choose a location manually.',
+              'accuracy',
+            ),
+          );
           return;
         }
         resolve({
@@ -42,16 +81,43 @@ export function getCurrentPosition(): Promise<LocationCoordinates> {
       },
       error => {
         const messages: Record<number, string> = {
-          1: 'Location permission is denied. Enable it in Android settings or choose a location manually.',
-          2: 'Location is currently unavailable. Check device location services.',
-          3: 'Location request timed out. Try again or choose a location manually.',
+          1: 'Location permission is denied. Enable it in device settings or choose a location manually.',
+          2: 'Location is currently unavailable. Check that device location is turned on.',
+          3: 'Location request timed out. Check that device location is turned on, then try again or choose a location manually.',
         };
         const code = error.code === 1 ? 'permission' : error.code === 3 ? 'timeout' : 'unavailable';
         reject(new LocationError(messages[error.code] ?? 'Could not read location.', code));
       },
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+      options,
     );
   });
+}
+
+/**
+ * Foreground GPS only. Accuracy and timestamp are captured, never invented.
+ * Tries a precise fix first, then retries with a cached/network fix so that
+ * devices with weak GPS lock (or an emulator) can still resolve a position.
+ */
+export async function getCurrentPosition(): Promise<LocationCoordinates> {
+  ensureGeolocationConfiguration();
+  try {
+    return await getPositionOnce(
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+      200,
+    );
+  } catch (firstAttempt) {
+    if (firstAttempt instanceof LocationError && firstAttempt.code === 'permission') {
+      throw firstAttempt;
+    }
+    try {
+      return await getPositionOnce(
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 },
+        5000,
+      );
+    } catch (secondAttempt) {
+      throw secondAttempt instanceof LocationError ? secondAttempt : firstAttempt;
+    }
+  }
 }
 
 export async function saveLocation(
