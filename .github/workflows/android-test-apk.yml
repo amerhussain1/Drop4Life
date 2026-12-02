@@ -59,12 +59,20 @@ jobs:
           echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
           echo "${SDK_ROOT}/emulator" >> "$GITHUB_PATH"
-          SDKM="$(find "${SDK_ROOT}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort | tail -n 1)"
+          # Prefer a versioned cmdline-tools install; the image's "latest"
+          # symlink is stale and rejected by some tools.
+          SDKM=""
+          while IFS= read -r candidate; do
+            [ -n "${candidate}" ] && SDKM="${candidate}"
+          done < <(find "${SDK_ROOT}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | grep -v '/latest/' | sort -V || true)
           if [ -z "${SDKM}" ]; then
-            echo "::error::sdkmanager not found under ${SDK_ROOT}/cmdline-tools"
+            SDKM="$(find "${SDK_ROOT}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | sort | tail -n 1 || true)"
+          fi
+          if [ -z "${SDKM}" ] || [ ! -x "${SDKM}" ]; then
+            echo "::error::No executable sdkmanager found under ${SDK_ROOT}/cmdline-tools"
+            ls -l "${SDK_ROOT}/cmdline-tools" || true
             exit 1
           fi
-          chmod +x "${SDKM}"
           echo "SDKMANAGER=${SDKM}" >> "$GITHUB_ENV"
           echo "Using SDK: ${SDK_ROOT}"
           echo "Using sdkmanager: ${SDKM}"
@@ -73,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           yes | "${SDKMANAGER}" --licenses > /dev/null || true
-          "${SDKMANAGER}" --install \
+          "${SDKMANAGER}" \
             "platforms;android-37" \
             "build-tools;37.0.0" \
             "ndk;27.1.12297006" \
