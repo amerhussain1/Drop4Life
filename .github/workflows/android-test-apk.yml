@@ -44,18 +44,46 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # The hosted runner already ships a working Android SDK. The
+      # android-actions/setup-android action is intentionally not used because
+      # it tries to install the retired "tools" package and fails.
+      - name: Locate preinstalled Android SDK
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "${SDK_ROOT}" ]; then
+            echo "::error::Android SDK not found at ${SDK_ROOT}"
+            exit 1
+          fi
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
+          echo "${SDK_ROOT}/emulator" >> "$GITHUB_PATH"
+          SDKM="$(find "${SDK_ROOT}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort | tail -n 1)"
+          if [ -z "${SDKM}" ]; then
+            echo "::error::sdkmanager not found under ${SDK_ROOT}/cmdline-tools"
+            exit 1
+          fi
+          chmod +x "${SDKM}"
+          echo "SDKMANAGER=${SDKM}" >> "$GITHUB_ENV"
+          echo "Using SDK: ${SDK_ROOT}"
+          echo "Using sdkmanager: ${SDKM}"
 
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager \
+          yes | "${SDKMANAGER}" --licenses > /dev/null || true
+          "${SDKMANAGER}" --install \
             "platforms;android-37" \
             "build-tools;37.0.0" \
             "ndk;27.1.12297006" \
-            "cmake;3.22.1"
+            "cmake;3.22.1" \
+            || {
+              echo "::error::Failed to install the pinned SDK packages."
+              "${SDKMANAGER}" --list | sed -n '1,120p'
+              exit 1
+            }
+          echo "${ANDROID_HOME}/build-tools/37.0.0" >> "$GITHUB_PATH"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
