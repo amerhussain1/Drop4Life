@@ -2,6 +2,9 @@ name: Build Android test APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - ci/android-build
 
 permissions:
   contents: read
@@ -114,20 +117,20 @@ jobs:
             || { echo "::error::JavaScript bundle is missing from the APK."; exit 1; }
           "${ANDROID_HOME}/build-tools/37.0.0/apksigner" verify --verbose "${APK}"
           mkdir -p artifacts
-          cp "${APK}" artifacts/Drop4Life-test.apk
-          ls -lh artifacts/Drop4Life-test.apk
+          cp "${APK}" artifacts/Drop4Life-Android.apk
+          ls -lh artifacts/Drop4Life-Android.apk
           {
             echo "### Drop4Life Android test APK"
             echo ""
             echo "- Signed with an ephemeral test key"
             echo "- Hosted Supabase URL: \`${SUPABASE_URL}\`"
-            echo "- Artifact: \`Drop4Life-Android\` → \`Drop4Life-test.apk\`"
+            echo "- Artifact: \`Drop4Life-Android\` → \`Drop4Life-Android.apk\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Drop4Life-Android
-          path: artifacts/Drop4Life-test.apk
+          path: artifacts/Drop4Life-Android.apk
           if-no-files-found: error
           retention-days: 14
