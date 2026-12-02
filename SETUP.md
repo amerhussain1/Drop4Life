@@ -50,18 +50,18 @@ Important:
 - Never put `SUPABASE_SERVICE_ROLE_KEY`, `OPENCAGE_API_KEY`, or `GEMINI_API_KEY` in `.env` or in the app bundle.
 - If the Supabase URL or anon key is blank, the app shows a **Local demo mode** banner. It uses local storage only; it does not fabricate donors, coordinates, ratings, or service responses.
 - `ENABLE_BACKGROUND_LOCATION` is intentionally false and has no background service in v1.
-- `GOOGLE_WEB_CLIENT_ID` is the OAuth **Web** client ID used by native Google Sign-In and by Supabase to verify the ID token. There is no feature flag hiding Google Sign-In; the button is always shown on the auth screens and reports a clear error if configuration is missing.
+- `GOOGLE_WEB_CLIENT_ID` is the OAuth **Web** client ID used by native Google Sign-In and by Supabase to verify the ID token. When it is blank, the auth screens hide the Google button and divider so email/password remains a clean, working path.
 
 ### Configure Google Sign-In
 
-The Welcome, Sign in and Create account screens show a live **Continue with Google** button. It uses the native Google account picker and exchanges the returned ID token via Supabase `signInWithIdToken` — no web redirect is needed.
+When `GOOGLE_WEB_CLIENT_ID` is set, the Welcome, Sign in and Create account screens show a live **Continue with Google** button. It uses the native Google account picker and exchanges the returned ID token via Supabase `signInWithIdToken` — no web redirect is needed.
 
 1. In Google Cloud Console, create (or reuse) an OAuth client of type **Web application**. Copy its client ID into `GOOGLE_WEB_CLIENT_ID` in `.env`.
 2. Add the Android app's SHA-1 certificate fingerprint to the **Android** OAuth client in the same Google Cloud project. Debug and release builds have different fingerprints; add both if you test both.
 3. In Supabase Dashboard → Authentication → Providers → Google, enable the provider and enter the **same** Web Client ID and its client secret.
 4. Restart Metro with `npm run start -- --reset-cache` after changing `.env`, then rebuild the Android app with `npx react-native run-android` so the native Google Sign-In module is linked.
 
-If the client ID is blank, Google Play Services are unavailable, or Supabase is in local demo mode, the button shows an explanatory message instead of silently doing nothing.
+If the client ID is blank, the Google button is hidden and email/password sign-in is used. If it is set but Google Play Services are unavailable or Supabase is in local demo mode, tapping the button shows an explanatory message instead of silently doing nothing.
 
 ## 4. Apply the database migrations
 
@@ -205,7 +205,7 @@ The test suite includes an explicit check that `app.json` and Android `strings.x
 
 ## Google Sign-In
 
-Google Sign-In is implemented in `src/services/auth/authService.ts` with the native Google Sign-In SDK and Supabase `signInWithIdToken`. The button is shared by the Welcome, Sign in and Create account screens. See section 3 for the required Google Cloud SHA-1/Client ID and Supabase provider setup. No feature flag or demo-mode condition hides it.
+Google Sign-In is implemented in `src/services/auth/authService.ts` with the native Google Sign-In SDK and Supabase `signInWithIdToken`. The button is shared by the Welcome, Sign in and Create account screens, and is shown only when `GOOGLE_WEB_CLIENT_ID` is set. See section 3 for the required Google Cloud SHA-1/Client ID and Supabase provider setup.
 
 ## Notifications
 

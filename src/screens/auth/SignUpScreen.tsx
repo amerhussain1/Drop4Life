@@ -3,7 +3,11 @@ import { Alert, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AuthDivider, GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
+import {
+  AuthDivider,
+  GoogleSignInButton,
+  isGoogleSignInConfigured,
+} from '../../components/auth/GoogleSignInButton';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -65,8 +69,12 @@ export function SignUpScreen() {
         eyebrow="GET STARTED"
         showBack
       />
-      <GoogleSignInButton />
-      <AuthDivider label="or create an account with email" />
+      {isGoogleSignInConfigured ? (
+        <>
+          <GoogleSignInButton />
+          <AuthDivider label="or create an account with email" />
+        </>
+      ) : null}
       <AppCard>
         <AppInput
           label="Display name"

@@ -2,10 +2,18 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { elevation, radius, spacing, typography, useTheme } from '../../theme';
 import { useAuth } from '../../hooks/useAuth';
+import { env } from '../../utils/config';
 
 interface Props {
   label?: string;
 }
+
+/**
+ * Google Sign-In needs a Web OAuth client ID at build time. When it is blank
+ * (for example a test build without Google OAuth credentials) the auth
+ * screens hide the button instead of offering a flow that cannot succeed.
+ */
+export const isGoogleSignInConfigured = env.googleWebClientId.length > 0;
 
 /** Live Google Sign-In button: native Google account picker -> Supabase session. */
 export function GoogleSignInButton({ label = 'Continue with Google' }: Props) {

@@ -1,6 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { AuthDivider, GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
+import {
+  AuthDivider,
+  GoogleSignInButton,
+  isGoogleSignInConfigured,
+} from '../../components/auth/GoogleSignInButton';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppIcon } from '../../components/common/AppIcon';
@@ -40,8 +44,12 @@ export function WelcomeScreen() {
         </View>
       </AppCard>
 
-      <GoogleSignInButton />
-      <AuthDivider label="or" />
+      {isGoogleSignInConfigured ? (
+        <>
+          <GoogleSignInButton />
+          <AuthDivider label="or" />
+        </>
+      ) : null}
       <AppButton title="Create account" onPress={() => navigation.navigate('SignUp')} icon="plus" />
       <AppButton title="Sign in" onPress={() => navigation.navigate('Login')} variant="outline" icon="arrow" />
       <SafetyNotice compact />
