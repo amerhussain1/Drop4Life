@@ -88,3 +88,5 @@ yarn-error.log
 /supabase/.env
 /supabase/.branches/
 /supabase/.temp/
+/Env.env
+/artifacts/

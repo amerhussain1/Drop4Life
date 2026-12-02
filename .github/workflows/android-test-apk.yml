@@ -16,16 +16,13 @@ jobs:
     timeout-minutes: 90
 
     env:
-      # Public client configuration. These are publishable values (safe in an
-      # APK when RLS is enabled); override with repository secrets to use a
-      # different hosted Supabase project.
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://txmhsafbwiawxuqarxmr.supabase.co' }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_ygZpkd6VcQfvJfGnlXkXtA_-64MWAl7' }}
-      GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-      APP_ENV: staging
-      # Test-only signing key generated on the runner; never committed.
-      TEST_KEYSTORE_PASSWORD: drop4life-test-pass
-      TEST_KEY_ALIAS: drop4life-test
+      # Public client configuration copied from the project's local Env.env.
+      # These are publishable values (safe in an APK when RLS is enabled);
+      # repository secrets can override them without editing this file.
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://ljhjjrvigxublldbtfgi.supabase.co' }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_ZBGov-N1QEeknfGsNWp0LQ_MdoxbPz0' }}
+      GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID || '982112739980-snunra7ch1tusfof68b6tc6tikfdhk8g.apps.googleusercontent.com' }}
+      APP_ENV: development
 
     steps:
       - name: Check out repository
@@ -127,30 +124,16 @@ jobs:
           ENABLE_GEMINI_ASSISTANT=true
           EOF
 
-      - name: Generate test signing key
-        run: |
-          set -euo pipefail
-          keytool -genkeypair -v \
-            -keystore "${RUNNER_TEMP}/drop4life-test.keystore" \
-            -alias "${TEST_KEY_ALIAS}" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storetype PKCS12 \
-            -storepass "${TEST_KEYSTORE_PASSWORD}" \
-            -keypass "${TEST_KEYSTORE_PASSWORD}" \
-            -dname "CN=Drop4Life Test, OU=FYP, O=Drop4Life, L=Multan, ST=Punjab, C=PK"
-
+      # Sign with the key the project already uses for release builds
+      # (android/app/debug.keystore, configured in android/app/build.gradle).
+      # Keeping it stable preserves the certificate SHA-1 registered for
+      # Google Sign-In and lets the APK update an existing install.
       - name: Build release APK with bundled JavaScript
         working-directory: android
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="${RUNNER_TEMP}/drop4life-test.keystore" \
-            -Pandroid.injected.signing.store.password="${TEST_KEYSTORE_PASSWORD}" \
-            -Pandroid.injected.signing.key.alias="${TEST_KEY_ALIAS}" \
-            -Pandroid.injected.signing.key.password="${TEST_KEYSTORE_PASSWORD}"
+          ./gradlew assembleRelease --no-daemon
 
       - name: Verify signature and bundled JavaScript
         run: |
@@ -166,7 +149,7 @@ jobs:
           {
             echo "### Drop4Life Android test APK"
             echo ""
-            echo "- Signed with an ephemeral test key"
+            echo "- Signed with the project's configured release key (android/app/debug.keystore)"
             echo "- Hosted Supabase URL: \`${SUPABASE_URL}\`"
             echo "- Artifact: \`Drop4Life-Android\` → \`Drop4Life-Android.apk\`"
           } >> "$GITHUB_STEP_SUMMARY"
