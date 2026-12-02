@@ -81,17 +81,25 @@ jobs:
         run: |
           set -euo pipefail
           yes | "${SDKMANAGER}" --licenses > /dev/null || true
-          "${SDKMANAGER}" \
-            "platforms;android-37" \
-            "build-tools;37.0.0" \
-            "ndk;27.1.12297006" \
-            "cmake;3.22.1" \
-            || {
-              echo "::error::Failed to install the pinned SDK packages."
-              "${SDKMANAGER}" --list | sed -n '1,120p'
-              exit 1
-            }
+          install_pkg() {
+            local pkg="$1" log
+            log="${RUNNER_TEMP}/sdk-$(echo "${pkg}" | tr ';' '-').log"
+            if "${SDKMANAGER}" "${pkg}" > "${log}" 2>&1; then
+              echo "Installed ${pkg}"
+            else
+              echo "::error::Failed to install ${pkg}"
+              tail -n 20 "${log}"
+              return 1
+            fi
+          }
+          # API 37 is published as minor releases, so the platform package is
+          # "android-37.0" rather than "android-37".
+          install_pkg "platforms;android-37.0"
+          install_pkg "build-tools;37.0.0"
+          install_pkg "ndk;27.1.12297006"
+          install_pkg "cmake;3.22.1"
           echo "${ANDROID_HOME}/build-tools/37.0.0" >> "$GITHUB_PATH"
+          echo "Installed platforms:"; ls -1 "${ANDROID_HOME}/platforms" || true
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
