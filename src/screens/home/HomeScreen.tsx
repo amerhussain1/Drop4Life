@@ -50,29 +50,7 @@ export function HomeScreen() {
         </View>
       </View>
 
-      <AppCard style={styles.modeCard}>
-        <View style={styles.modeHeader}>
-          <View>
-            <Text style={[styles.eyebrow, { color: colors.primaryStrong }]}>CURRENT MODE</Text>
-            <Text style={[styles.modeValue, { color: colors.text }]}>{isDonor ? 'Donor' : 'Recipient'}</Text>
-          </View>
-          <View style={[styles.modeIcon, { backgroundColor: isDonor ? colors.primarySoft : colors.accentSoft }]}>
-            <AppIcon name={isDonor ? 'heart' : 'search'} color={isDonor ? colors.primaryStrong : colors.warning} size={22} />
-          </View>
-        </View>
-        <Text style={[styles.modeHint, { color: colors.textMuted }]}>
-          {isDonor
-            ? 'You are visible to recipients when availability is on.'
-            : 'Search for donors near your configured city.'}
-        </Text>
-        <AppButton
-          title={switching ? 'Switching…' : `Switch to ${isDonor ? 'recipient' : 'donor'} mode`}
-          onPress={askSwitch}
-          variant="outline"
-          icon="arrow"
-          disabled={switching}
-        />
-      </AppCard>
+      {mode === 'donor' ? <DonorHomeScreen /> : <RecipientHomeScreen />}
 
       <View style={styles.quickRow}>
         <AppCard
@@ -107,7 +85,29 @@ export function HomeScreen() {
         </AppCard>
       </View>
 
-      {mode === 'donor' ? <DonorHomeScreen /> : <RecipientHomeScreen />}
+      <AppCard style={styles.modeCard}>
+        <View style={styles.modeHeader}>
+          <View>
+            <Text style={[styles.eyebrow, { color: colors.primaryStrong }]}>CURRENT MODE</Text>
+            <Text style={[styles.modeValue, { color: colors.text }]}>{isDonor ? 'Donor' : 'Recipient'}</Text>
+          </View>
+          <View style={[styles.modeIcon, { backgroundColor: isDonor ? colors.primarySoft : colors.accentSoft }]}>
+            <AppIcon name={isDonor ? 'heart' : 'search'} color={isDonor ? colors.primaryStrong : colors.warning} size={22} />
+          </View>
+        </View>
+        <Text style={[styles.modeHint, { color: colors.textMuted }]}>
+          {isDonor
+            ? 'You are visible to recipients when availability is on.'
+            : 'Search for donors near your configured city.'}
+        </Text>
+        <AppButton
+          title={switching ? 'Switching…' : `Switch to ${isDonor ? 'recipient' : 'donor'} mode`}
+          onPress={askSwitch}
+          variant="outline"
+          icon="arrow"
+          disabled={switching}
+        />
+      </AppCard>
 
       <SafetyNotice compact />
       <AppButton
