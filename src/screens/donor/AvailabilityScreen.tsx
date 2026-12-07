@@ -107,7 +107,7 @@ export function AvailabilityScreen() {
       <AppButton
         title="View my donor profile"
         onPress={() => navigation.navigate('DonorProfile')}
-        variant="secondary"
+        variant="primary"
         icon="profile"
       />
     </Screen>

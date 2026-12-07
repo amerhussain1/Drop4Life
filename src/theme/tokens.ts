@@ -70,6 +70,8 @@ export const darkColors: AppColors = {
   accentSoft: '#3A261D',
   secondary: '#E8EDF7',
   background: '#0E1320',
+  // Light neutral fill needs dark label text; white-on-white was unreadable.
+  onSecondary: '#121826',
   backgroundAlt: '#151C2C',
   surface: '#171F30',
   surfaceElevated: '#1E283C',
@@ -79,7 +81,6 @@ export const darkColors: AppColors = {
   textMuted: '#9BA8BE',
   textInverse: '#121826',
   onPrimary: '#FFFFFF',
-  onSecondary: '#FFFFFF',
   success: '#4ADE80',
   successSoft: '#14301F',
   warning: '#FBBF24',
