@@ -5,6 +5,7 @@ import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
 import { AppIcon, type IconName } from '../../components/common/AppIcon';
 import { AvailabilityBadge } from '../../components/donor/AvailabilityBadge';
+import { RatingSummary } from '../../components/donor/RatingSummary';
 import { EmptyState } from '../../components/common/EmptyState';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Screen } from '../../components/common/Screen';
@@ -112,6 +113,20 @@ export function DonorDetailsScreen() {
           </View>
         ))}
       </AppCard>
+      <AppCard style={styles.card}>
+        <View style={styles.sectionHeading}>
+          <View style={[styles.sectionIcon, { backgroundColor: colors.warningSoft }]}>
+            <AppIcon name="sparkle" color={colors.warning} size={18} />
+          </View>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Recipient feedback</Text>
+        </View>
+        <RatingSummary average={donor.ratingAverage} count={donor.ratingCount} />
+        <Text style={[styles.ratingHint, { color: colors.textMuted }]}>
+          {donor.ratingCount === 0
+            ? 'No ratings yet. Recipients can rate a donor only after a completed donation.'
+            : 'Average of ratings left by recipients after completed donations.'}
+        </Text>
+      </AppCard>
       <SafetyNotice compact />
       <AppButton title="Request contact" onPress={sendRequest} disabled={!donor.isAvailable} icon="heart" />
       <AppButton title="Not available — remove for today" onPress={markUnavailable} variant="outline" icon="shield" />
@@ -127,4 +142,8 @@ const styles = StyleSheet.create({
   detail: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   detailLabel: { ...typography.caption, minWidth: 110 },
   detailValue: { ...typography.caption, flex: 1, textAlign: 'right' },
+  sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  sectionIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { ...typography.bodyStrong },
+  ratingHint: { ...typography.caption, marginTop: spacing.md },
 });

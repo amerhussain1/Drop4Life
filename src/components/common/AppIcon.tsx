@@ -19,6 +19,7 @@ export type IconName =
   | 'check'
   | 'plus'
   | 'arrow'
+  | 'trash'
   | 'sparkle';
 
 interface Props {
@@ -396,6 +397,29 @@ export function AppIcon({ name, color, size = 24, stroke = 1.8 }: Props) {
           {line({ position: 'absolute', width: s * 0.64, height: w }, 'shaft')}
           {line({ position: 'absolute', right: s * 0.18, top: s * 0.34, width: s * 0.22, height: w, transform: [{ rotate: '45deg' }] }, 'head')}
           {line({ position: 'absolute', right: s * 0.18, bottom: s * 0.34, width: s * 0.22, height: w, transform: [{ rotate: '-45deg' }] }, 'head2')}
+        </View>
+      );
+
+    case 'trash':
+      return (
+        <View style={[box, styles.center]} importantForAccessibility="no-hide-descendants">
+          {line({ position: 'absolute', top: s * 0.14, width: s * 0.2, height: w }, 'handle')}
+          {line({ position: 'absolute', top: s * 0.24, width: s * 0.58, height: w }, 'lid')}
+          <View
+            style={{
+              position: 'absolute',
+              top: s * 0.32,
+              width: s * 0.42,
+              height: s * 0.5,
+              borderWidth: w,
+              borderTopWidth: 0,
+              borderColor: color,
+              borderBottomLeftRadius: s * 0.08,
+              borderBottomRightRadius: s * 0.08,
+            }}
+          />
+          {line({ position: 'absolute', top: s * 0.4, left: s * 0.42, width: w, height: s * 0.3 }, 'slot-a')}
+          {line({ position: 'absolute', top: s * 0.4, left: s * 0.58, width: w, height: s * 0.3 }, 'slot-b')}
         </View>
       );
 

@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { AppIcon } from '../../components/common/AppIcon';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { LoadingView } from '../../components/common/LoadingView';
 import { APP_NAME } from '../../types/app';
 import { radius, spacing, typography, useTheme } from '../../theme';
+
+const APP_LOGO = require('../../../assets/branding/app-logo.png');
 
 export function SplashScreen() {
   const { colors, isDark } = useTheme();
@@ -14,8 +15,13 @@ export function SplashScreen() {
         importantForAccessibility="no-hide-descendants"
       />
       <View style={styles.content}>
-        <View style={[styles.mark, { backgroundColor: colors.primary }]}>
-          <AppIcon name="heart" color={colors.onPrimary} size={38} stroke={2.2} />
+        <View style={styles.mark}>
+          <Image
+            source={APP_LOGO}
+            style={styles.logo}
+            resizeMode="cover"
+            accessibilityLabel={`${APP_NAME} logo`}
+          />
         </View>
         <Text style={[styles.name, { color: colors.text }]}>{APP_NAME}</Text>
         <Text style={[styles.tagline, { color: colors.textMuted }]}>Find help. Give hope.</Text>
@@ -33,7 +39,15 @@ const styles = StyleSheet.create({
   glowLight: { opacity: 0.8 },
   glowDark: { opacity: 0.18 },
   content: { alignItems: 'center', paddingHorizontal: spacing.xl, zIndex: 1 },
-  mark: { width: 84, height: 84, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
+  mark: {
+    width: 96,
+    height: 96,
+    borderRadius: radius.xl,
+    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    marginBottom: spacing.xl,
+  },
+  logo: { width: '100%', height: '100%' },
   name: { ...typography.h1, textAlign: 'center' },
   tagline: { ...typography.body, textAlign: 'center', marginTop: spacing.sm },
   loading: { marginTop: spacing.xxl, width: '100%', maxWidth: 320, alignSelf: 'center' },

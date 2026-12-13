@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -24,20 +24,52 @@ export function RequestsScreen() {
   const [requests, setRequests] = useState<BloodRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      if (userId) {
-        setRequests(await requestService.getRequests(userId));
-      }
-      if (active) {
-        setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void (async () => {
+        if (!userId) {
+          setLoading(false);
+          return;
+        }
+        const next = await requestService.getRequests(userId);
+        if (active) {
+          setRequests(next);
+          setLoading(false);
+        }
+      })();
+      return () => {
+        active = false;
+      };
+    }, [userId]),
+  );
+
+  const confirmDelete = (request: BloodRequest) => {
+    Alert.alert(
+      'Delete this request?',
+      `This permanently removes your ${request.bloodGroup} request and any donor contact linked to it. Completed donations cannot be deleted.`,
+      [
+        { text: 'Keep request', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              if (!userId) {
+                return;
+              }
+              const result = await requestService.deleteRequest(request.id, userId);
+              if (result.ok) {
+                setRequests(current => current.filter(item => item.id !== request.id));
+              } else {
+                Alert.alert('Could not delete request', result.message);
+              }
+            })();
+          },
+        },
+      ],
+    );
+  };
 
   const activeRequests = requests.filter(item => ['pending', 'accepted'].includes(item.status));
 
@@ -45,7 +77,7 @@ export function RequestsScreen() {
     <Screen>
       <AppHeader
         title="Requests"
-        subtitle="Active blood requests and contact status"
+        subtitle="Requests you issued in either mode"
         eyebrow="STAY CONNECTED"
       />
 
@@ -77,6 +109,22 @@ export function RequestsScreen() {
           <View style={[styles.footer, { backgroundColor: colors.backgroundAlt }]}>
             <AppIcon name="arrow" color={colors.primaryStrong} size={16} />
             <Text style={[styles.footerText, { color: colors.primaryStrong }]}>View details</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Delete request for ${request.bloodGroup}`}
+              hitSlop={8}
+              onPress={event => {
+                event.stopPropagation();
+                confirmDelete(request);
+              }}
+              style={({ pressed }) => [
+                styles.deleteButton,
+                { backgroundColor: colors.errorSoft },
+                pressed && styles.pressed,
+              ]}>
+              <AppIcon name="trash" color={colors.error} size={15} />
+              <Text style={[styles.deleteText, { color: colors.error }]}>Delete</Text>
+            </Pressable>
           </View>
         </AppCard>
       ))}
@@ -98,6 +146,23 @@ const styles = StyleSheet.create({
   copy: { flex: 1 },
   title: { ...typography.bodyStrong },
   meta: { ...typography.caption, marginTop: spacing.xxs },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.sm, padding: spacing.sm, marginTop: spacing.md },
-  footerText: { ...typography.small },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+    marginTop: spacing.md,
+  },
+  footerText: { ...typography.small, flex: 1 },
+  deleteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  deleteText: { ...typography.small },
+  pressed: { opacity: 0.7 },
 });

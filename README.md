@@ -12,8 +12,8 @@ App name: **Drop4Life** (Android application ID `com.dropforlife`).
 - Profile setup, blood group selection, and Donor/Recipient mode switching from one account.
 - Foreground GPS location with permission explanation, manual location search via a secure OpenCage Edge Function, stale-location labels, and a visible stop-sharing control.
 - Progressive donor search (5 → 10 → 15 → 20 → 30 → 40 → 50 km), PostGIS distance sorting, city-boundary enforcement, daily donor exclusion, and safe donor cards with no exact coordinates or phone numbers.
-- Blood requests, donor accept/decline, consent-controlled phone reveal, dialer action (`tel:` URL only), request history.
-- Donation feedback restricted to a valid completed request, with duplicate prevention and abuse reporting.
+- Blood requests, donor accept/decline, consent-controlled phone reveal, dialer action (`tel:` URL only), request history, and owner-only deletion of non-completed requests in both modes.
+- Donation feedback restricted to a valid completed request, with duplicate prevention, abuse reporting, and donor rating summaries shown on donor profiles.
 - Optional Gemini explanations through a server-side Edge Function with deterministic fallback.
 - English-only UI with reusable components, navigation, settings, privacy, help and safety screens.
 - SQL migrations with RLS on all user-data tables and secure RPC functions.

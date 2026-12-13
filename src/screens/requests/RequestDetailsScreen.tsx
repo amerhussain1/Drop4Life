@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -12,6 +12,7 @@ import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Screen } from '../../components/common/Screen';
 import { useAuth } from '../../hooks/useAuth';
 import { requestService } from '../../services/requests/requestService';
+import { reviewService } from '../../services/reviews/reviewService';
 import { formatTimestamp } from '../../utils/dateTime';
 import { openDialer } from '../../utils/phone';
 import { canRevealPhone } from '../../utils/requestFlow';
@@ -30,6 +31,7 @@ export function RequestDetailsScreen() {
   const [request, setRequest] = useState<BloodRequest | null>(null);
   const [contact, setContact] = useState<ContactRequest | null>(null);
   const [phone, setPhone] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -40,6 +42,11 @@ export function RequestDetailsScreen() {
     const requests = await requestService.getRequests(userId);
     const found = requests.find(item => item.id === requestId) ?? null;
     setRequest(found);
+    setReviewed(
+      found?.status === 'completed'
+        ? await reviewService.hasReviewed(requestId, userId)
+        : false,
+    );
     const contacts = await requestService.getContactRequests(userId);
     const linked = contacts.find(item => item.requestId === requestId) ?? null;
     setContact(linked);
@@ -51,9 +58,11 @@ export function RequestDetailsScreen() {
     setLoading(false);
   }, [userId, requestId]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   const respond = async (response: 'accepted' | 'declined') => {
     if (!contact || !user) {
@@ -88,6 +97,33 @@ export function RequestDetailsScreen() {
         },
       },
     ]);
+  };
+
+  const deleteRequest = () => {
+    if (!request || !user || request.status === 'completed') {
+      return;
+    }
+    Alert.alert(
+      'Delete this request?',
+      'This permanently removes the request and any donor contact linked to it. Completed donations cannot be deleted.',
+      [
+        { text: 'Keep request', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              const result = await requestService.deleteRequest(request.id, user.id);
+              if (result.ok) {
+                navigation.goBack();
+              } else {
+                Alert.alert('Could not delete request', result.message);
+              }
+            })();
+          },
+        },
+      ],
+    );
   };
 
   if (loading) {
@@ -201,12 +237,28 @@ export function RequestDetailsScreen() {
       {isRecipient && request.status === 'accepted' ? (
         <AppButton title="Report donation completed" onPress={markCompleted} variant="secondary" icon="check" />
       ) : null}
-      {isRecipient && request.status === 'completed' && contact ? (
+      {isRecipient && request.status === 'completed' && contact && !reviewed ? (
         <AppButton
           title="Give feedback"
           onPress={() => navigation.navigate('DonationReview', { requestId: request.id, donorId: contact.donorId })}
           variant="outline"
           icon="sparkle"
+        />
+      ) : null}
+      {isRecipient && request.status === 'completed' && reviewed ? (
+        <View style={[styles.hint, { backgroundColor: colors.successSoft }]}>
+          <AppIcon name="check" color={colors.success} size={16} />
+          <Text style={[styles.hintText, { color: colors.text }]}>
+            You already rated this donation. Thank you for the feedback.
+          </Text>
+        </View>
+      ) : null}
+      {isRecipient && request.status !== 'completed' ? (
+        <AppButton
+          title="Delete request"
+          onPress={deleteRequest}
+          variant="danger"
+          icon="trash"
         />
       ) : null}
       <SafetyNotice compact />

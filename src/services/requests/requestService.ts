@@ -133,6 +133,63 @@ export const requestService = {
     return !error;
   },
 
+  /**
+   * Permanently deletes a request the signed-in user issued. Completed requests are
+   * kept so donor ratings stay tied to a real, finished donation.
+   */
+  async deleteRequest(
+    requestId: string,
+    recipientId: string,
+  ): Promise<{ ok: boolean; message: string }> {
+    if (!supabase) {
+      let deleted = false;
+      await writeDemoState(current => {
+        const owned = current.requests.find(
+          item =>
+            item.id === requestId &&
+            item.recipientId === recipientId &&
+            item.status !== 'completed',
+        );
+        if (!owned) {
+          return current;
+        }
+        deleted = true;
+        return {
+          ...current,
+          requests: current.requests.filter(item => item.id !== requestId),
+          contactRequests: current.contactRequests.filter(
+            item => item.requestId !== requestId,
+          ),
+          reviews: current.reviews.filter(item => item.requestId !== requestId),
+        };
+      });
+      return deleted
+        ? { ok: true, message: 'Request deleted.' }
+        : { ok: false, message: 'This request cannot be deleted.' };
+    }
+
+    const { data, error } = await supabase
+      .from('blood_requests')
+      .delete()
+      .eq('id', requestId)
+      .eq('recipient_id', recipientId)
+      .neq('status', 'completed')
+      .select('id');
+    if (error) {
+      return {
+        ok: false,
+        message:
+          error.code === '42501'
+            ? 'Deleting requests needs the latest database update. Apply migration 0007, then try again.'
+            : 'The request could not be deleted. Please try again.',
+      };
+    }
+    if (!data || data.length === 0) {
+      return { ok: false, message: 'This request cannot be deleted.' };
+    }
+    return { ok: true, message: 'Request deleted.' };
+  },
+
   async markCompleted(requestId: string, recipientId: string): Promise<boolean> {
     if (!supabase) {
       await writeDemoState(current => ({

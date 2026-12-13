@@ -54,6 +54,21 @@ export const reviewService = {
       : { ok: true, message: 'Thank you for your feedback.' };
   },
 
+  async hasReviewed(requestId: string, reviewerId: string): Promise<boolean> {
+    if (!supabase) {
+      return (await readDemoState()).reviews.some(
+        review => review.requestId === requestId && review.reviewerId === reviewerId,
+      );
+    }
+    const { data, error } = await supabase
+      .from('donation_reviews')
+      .select('id')
+      .eq('request_id', requestId)
+      .eq('reviewer_id', reviewerId)
+      .limit(1);
+    return !error && Array.isArray(data) && data.length > 0;
+  },
+
   async getSummary(donorId: string): Promise<ReviewSummary> {
     if (!supabase) {
       const ratings = (await readDemoState()).reviews

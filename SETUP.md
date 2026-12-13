@@ -73,6 +73,7 @@ The SQL files are in `supabase/migrations/`:
 4. `0004_request_workflows.sql` — reviewed feedback, status notifications, contact-request ownership check.
 5. `0005_username_helpers.sql` — case-insensitive username availability, display-name based suggestions, and Google display-name fallback.
 6. `0006_api_role_grants.sql` — table privileges for the Supabase `authenticated` role and signed-in-only RPC execution.
+7. `0007_request_delete_policy.sql` — lets request owners delete their own non-completed requests.
 
 For a hosted Supabase project:
 
@@ -200,7 +201,7 @@ The test suite includes an explicit check that `app.json` and Android `strings.x
 - **Search says boundary not configured:** insert a verified boundary for the city configured in `.env`.
 - **Gemini explanations look generic:** that is the intentional deterministic fallback; check `GEMINI_API_KEY` and `ENABLE_GEMINI_ASSISTANT` only if AI explanations are desired.
 - **App shows Local demo mode:** fill `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `.env`, then restart Metro with a cache reset.
-- **"Username already taken" for every name / profile details do not persist:** the connected Supabase project has no app tables, so reads and writes fail. Run `supabase link --project-ref YOUR_PROJECT_REF` followed by `supabase db push --remote` to apply migrations `0001`–`0006`, then restart the app. The UI now shows the real database error instead of blaming the username. Google sign-in pre-fills the display name from the Google account; the name typed in profile setup is saved as the display name, and usernames are suggested from it.
+- **"Username already taken" for every name / profile details do not persist:** the connected Supabase project has no app tables, so reads and writes fail. Run `supabase link --project-ref YOUR_PROJECT_REF` followed by `supabase db push --remote` to apply migrations `0001`–`0007`, then restart the app. The UI now shows the real database error instead of blaming the username. Google sign-in pre-fills the display name from the Google account; the name typed in profile setup is saved as the display name, and usernames are suggested from it.
 - **Google Sign-In reports DEVELOPER_ERROR / 12500:** check that the installed app's SHA-1 fingerprint is added to the Android OAuth client, and that `GOOGLE_WEB_CLIENT_ID` matches the client ID configured in Supabase's Google provider. Rebuild after changing `.env`.
 
 ## Google Sign-In

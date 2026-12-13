@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
   AuthDivider,
@@ -14,6 +14,8 @@ import type { AppNavigation } from '../../app/navigation/navigationTypes';
 import { APP_NAME } from '../../types/app';
 import { radius, spacing, typography, useTheme } from '../../theme';
 
+const APP_LOGO = require('../../../assets/branding/app-logo.png');
+
 export function WelcomeScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation<AppNavigation>();
@@ -21,8 +23,13 @@ export function WelcomeScreen() {
   return (
     <Screen>
       <AppCard style={styles.hero}>
-        <View style={[styles.mark, { backgroundColor: colors.primary }]}>
-          <AppIcon name="heart" color={colors.onPrimary} size={30} stroke={2.2} />
+        <View style={styles.mark}>
+          <Image
+            source={APP_LOGO}
+            style={styles.logo}
+            resizeMode="cover"
+            accessibilityLabel={`${APP_NAME} logo`}
+          />
         </View>
         <Text style={[styles.name, { color: colors.primaryStrong }]}>{APP_NAME}</Text>
         <Text style={[styles.headline, { color: colors.text }]}>
@@ -60,7 +67,15 @@ export function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   hero: { marginBottom: spacing.lg },
-  mark: { width: 58, height: 58, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  mark: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.md,
+    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    marginBottom: spacing.md,
+  },
+  logo: { width: '100%', height: '100%' },
   name: { ...typography.eyebrow },
   headline: { ...typography.h1, marginTop: spacing.sm },
   body: { ...typography.body, marginTop: spacing.md },
