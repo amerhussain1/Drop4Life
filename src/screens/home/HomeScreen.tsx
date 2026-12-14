@@ -23,7 +23,7 @@ export function HomeScreen() {
     Alert.alert(
       `Switch to ${next} mode?`,
       next === 'recipient'
-        ? 'Your donor availability will be turned off. You can turn it back on whenever you switch to donor mode.'
+        ? 'You can search for donors. Your donor availability stays as you set it.'
         : 'You will be able to set your availability to be discovered by recipients.',
       [
         { text: 'Cancel', style: 'cancel' },
@@ -63,7 +63,7 @@ export function HomeScreen() {
         <Text style={[styles.modeHint, { color: colors.textMuted }]}>
           {isDonor
             ? 'You are visible to recipients when availability is on.'
-            : 'Search for donors near your configured city.'}
+            : 'Search for available donors near you.'}
         </Text>
         <AppButton
           title={switching ? 'Switching…' : `Switch to ${isDonor ? 'recipient' : 'donor'} mode`}

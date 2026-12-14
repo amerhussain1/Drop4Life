@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -43,7 +43,7 @@ export function RequestDetailsScreen() {
     const contacts = await requestService.getContactRequests(userId);
     const linked = contacts.find(item => item.requestId === requestId) ?? null;
     setContact(linked);
-    if (linked && canRevealPhone(linked)) {
+    if (linked && found && found.recipientId === userId && canRevealPhone(linked)) {
       setPhone(await requestService.getDonorPhone(linked.id, userId));
     } else {
       setPhone(null);
@@ -51,15 +51,25 @@ export function RequestDetailsScreen() {
     setLoading(false);
   }, [userId, requestId]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
-  const respond = async (response: 'accepted' | 'declined') => {
+  const respond = async (
+    response: 'accepted' | 'declined',
+    sharePhone = false,
+  ) => {
     if (!contact || !user) {
       return;
     }
-    const ok = await requestService.respondToRequest(contact.id, user.id, response);
+    const ok = await requestService.respondToRequest(
+      contact.id,
+      user.id,
+      response,
+      sharePhone,
+    );
     Alert.alert(
       ok ? 'Response sent' : 'Could not respond',
       ok ? 'The request status has been updated.' : 'Please try again.',
@@ -78,11 +88,19 @@ export function RequestDetailsScreen() {
               return;
             }
             const ok = await requestService.markCompleted(request.id, user.id);
-            if (ok) {
+            if (ok && contact?.donorId) {
               navigation.navigate('DonationReview', {
                 requestId: request.id,
-                donorId: contact?.donorId ?? '',
+                donorId: contact.donorId,
               });
+            } else if (ok) {
+              await load();
+            } else {
+              Alert.alert(
+                'Could not mark completed',
+                'The request must be accepted first. If the donor just accepted, reopen this screen and try again.',
+              );
+              await load();
             }
           })();
         },
@@ -172,7 +190,17 @@ export function RequestDetailsScreen() {
             )}
             {isDonorForRequest && contact.status === 'pending' ? (
               <View style={styles.actions}>
-                <AppButton title="Accept request" onPress={() => void respond('accepted')} icon="check" />
+                <AppButton
+                  title="Accept and share my phone"
+                  onPress={() => void respond('accepted', true)}
+                  icon="check"
+                />
+                <AppButton
+                  title="Accept without sharing phone"
+                  onPress={() => void respond('accepted', false)}
+                  variant="secondary"
+                  icon="shield"
+                />
                 <AppButton title="Decline request" onPress={() => void respond('declined')} variant="outline" icon="shield" />
               </View>
             ) : null}
@@ -198,7 +226,7 @@ export function RequestDetailsScreen() {
         )}
       </AppCard>
 
-      {isRecipient && request.status === 'accepted' ? (
+      {isRecipient && (request.status === 'accepted' || contact?.status === 'accepted') && request.status !== 'completed' ? (
         <AppButton title="Report donation completed" onPress={markCompleted} variant="secondary" icon="check" />
       ) : null}
       {isRecipient && request.status === 'completed' && contact ? (

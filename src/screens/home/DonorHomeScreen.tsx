@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
@@ -16,6 +16,20 @@ export function DonorHomeScreen() {
   const { profile, updateProfile } = useAuth();
   const { location } = useLocation();
   const available = Boolean(profile?.isDonorAvailable);
+  const canBeAvailable = Boolean(location && profile?.bloodGroup);
+  const toggleAvailability = async () => {
+    if (!available && !canBeAvailable) {
+      Alert.alert(
+        'Add location and blood group first',
+        'Recipients can only find you when a location is shared and your blood group is set. Add those, then turn availability on.',
+      );
+      return;
+    }
+    const updated = await updateProfile({ isDonorAvailable: !available });
+    if (!updated) {
+      Alert.alert('Could not update availability', 'Please check your connection and try again.');
+    }
+  };
 
   return (
     <AppCard style={styles.card}>
@@ -36,7 +50,7 @@ export function DonorHomeScreen() {
       </Text>
       <AppButton
         title={available ? 'Stop being available' : 'I am available to donate'}
-        onPress={() => void updateProfile({ isDonorAvailable: !available })}
+        onPress={() => void toggleAvailability()}
         variant={available ? 'outline' : 'primary'}
         icon="heart"
       />

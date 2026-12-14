@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { elevation, radius, spacing, typography, useTheme } from '../../theme';
 import { AppIcon, type IconName } from './AppIcon';
 
@@ -13,6 +13,7 @@ interface Props {
   accessibilityLabel?: string;
   icon?: IconName;
   fullWidth?: boolean;
+  style?: ViewStyle;
 }
 
 export function AppButton({
@@ -24,6 +25,7 @@ export function AppButton({
   accessibilityLabel,
   icon,
   fullWidth = true,
+  style,
 }: Props) {
   const { colors } = useTheme();
   const isDisabled = disabled || loading;
@@ -77,6 +79,7 @@ export function AppButton({
           borderColor: tone.border,
           ...elevation(tone.shadow, variant === 'primary' ? 2 : 1),
         },
+        style,
         isDisabled && styles.disabled,
         pressed && !isDisabled && styles.pressed,
       ]}>
@@ -105,7 +108,7 @@ const styles = StyleSheet.create({
   fullWidth: { width: '100%' },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   textWithIcon: { marginLeft: spacing.sm },
-  text: { ...typography.button },
+  text: { ...typography.button, flexShrink: 1, textAlign: 'center' },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
 });

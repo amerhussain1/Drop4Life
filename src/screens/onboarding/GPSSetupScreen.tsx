@@ -17,15 +17,23 @@ import { spacing, typography, useTheme } from '../../theme';
 export function GPSSetupScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation<AppNavigation>();
-  const { updateProfile } = useAuth();
+  const { profile, updateProfile } = useAuth();
   const { location, loading, error, shareGps } = useLocation();
   const [done, setDone] = useState(false);
 
+  const alreadyOnboarded = Boolean(profile?.onboardingCompleted);
   const onShare = async () => {
+    if (done && alreadyOnboarded) {
+      navigation.goBack();
+      return;
+    }
     const ok = await shareGps();
     if (ok) {
       await updateProfile({ onboardingCompleted: true });
       setDone(true);
+      if (alreadyOnboarded) {
+        navigation.goBack();
+      }
     }
   };
 
@@ -35,6 +43,7 @@ export function GPSSetupScreen() {
         title="Share device location"
         subtitle="Foreground GPS only · background GPS is not enabled in this version"
         eyebrow="LOCATION SETUP"
+        showBack
       />
       <AppCard style={styles.card}>
         <Text style={[styles.body, { color: colors.text }]}>

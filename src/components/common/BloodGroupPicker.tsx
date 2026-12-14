@@ -50,6 +50,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
     minWidth: 58,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     alignItems: 'center',

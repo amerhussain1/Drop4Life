@@ -256,11 +256,22 @@ export interface Database {
           p_longitude: number;
           p_radius_km: number;
           p_blood_group: string;
-          p_city_id: string;
+          p_city_id: string | null;
           p_recipient_id: string;
           p_local_date: string;
+          p_exact_only?: boolean;
         };
         Returns: DonorSearchResult[];
+      };
+      get_supported_cities: {
+        Args: Record<string, never>;
+        Returns: Array<{
+          id: string;
+          name: string;
+          country: string;
+          has_boundary: boolean;
+          boundary_source: string | null;
+        }>;
       };
       submit_donation_review: {
         Args: {

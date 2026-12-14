@@ -11,7 +11,7 @@ App name: **Drop4Life** (Android application ID `com.dropforlife`).
 - Email/password authentication with Supabase Auth, plus native Google Sign-In ("Continue with Google") exchanged for a Supabase session via `signInWithIdToken`. A clearly labelled local demo mode is used when credentials are blank.
 - Profile setup, blood group selection, and Donor/Recipient mode switching from one account.
 - Foreground GPS location with permission explanation, manual location search via a secure OpenCage Edge Function, stale-location labels, and a visible stop-sharing control.
-- Progressive donor search (5 → 10 → 15 → 20 → 30 → 40 → 50 km), PostGIS distance sorting, city-boundary enforcement, daily donor exclusion, and safe donor cards with no exact coordinates or phone numbers.
+- Donor search with working filters: required blood group (compatible groups, or exact group only), city, and exact radius (5–50 km, expandable from results). Applying filters searches immediately. PostGIS distance sorting, city-boundary enforcement when a boundary is configured (radius-only otherwise), daily donor exclusion, and safe donor cards with no exact coordinates or phone numbers.
 - Blood requests, donor accept/decline, consent-controlled phone reveal, dialer action (`tel:` URL only), request history.
 - Donation feedback restricted to a valid completed request, with duplicate prevention and abuse reporting.
 - Optional Gemini explanations through a server-side Edge Function with deterministic fallback.

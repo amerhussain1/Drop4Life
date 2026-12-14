@@ -23,10 +23,26 @@ export type RootStackParamList = {
   Profile: undefined;
   Availability: undefined;
   DonorProfile: undefined;
-  DonorResults: { bloodGroup?: BloodGroup; radiusKm?: number } | undefined;
-  SearchFilters: { bloodGroup?: BloodGroup; radiusKm?: number } | undefined;
+  DonorResults:
+    | {
+        bloodGroup?: BloodGroup;
+        radiusKm?: number;
+        exactOnly?: boolean;
+        cityId?: string | null;
+        /** Changes on every Apply so results auto-search with the new filters. */
+        appliedAt?: number;
+      }
+    | undefined;
+  SearchFilters:
+    | {
+        bloodGroup?: BloodGroup;
+        radiusKm?: number;
+        exactOnly?: boolean;
+        cityId?: string | null;
+      }
+    | undefined;
   CreateRequest: undefined;
-  DonorDetails: { donor: DonorSearchResult };
+  DonorDetails: { donor: DonorSearchResult; neededBloodGroup?: BloodGroup };
   RequestDetails: { requestId: string };
   RequestHistory: undefined;
   DonationReview: { requestId: string; donorId: string };

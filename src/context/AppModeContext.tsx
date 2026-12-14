@@ -24,10 +24,11 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
       }
       setSwitching(true);
       try {
-        const patch =
-          next === 'recipient' && !keepDonorAvailability
-            ? { currentMode: next, isDonorAvailable: false }
-            : { currentMode: next };
+        // Availability is independent of mode: switching to recipient to
+        // search must not silently hide this user from other recipients.
+        // keepDonorAvailability is retained for call-site compatibility.
+        void keepDonorAvailability;
+        const patch = { currentMode: next };
         const result = await updateProfile(patch);
         return Boolean(result);
       } finally {

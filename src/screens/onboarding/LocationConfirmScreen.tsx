@@ -16,7 +16,7 @@ export function LocationConfirmScreen() {
   const navigation = useNavigation<AppNavigation>();
   const route = useRoute<RouteProp<RootStackParamList, 'LocationConfirm'>>();
   const { place } = route.params;
-  const { updateProfile } = useAuth();
+  const { profile, updateProfile } = useAuth();
   const { shareManual, loading, error } = useLocation();
   const [failed, setFailed] = useState(false);
 
@@ -26,11 +26,16 @@ export function LocationConfirmScreen() {
       setFailed(true);
       return;
     }
+    const alreadyOnboarded = Boolean(profile?.onboardingCompleted);
     await updateProfile({
       onboardingCompleted: true,
       locationMode: 'manual',
-      preferredCityId: null,
     });
+    if (alreadyOnboarded) {
+      // ManualLocation -> LocationConfirm were pushed on the main stack;
+      // return to the screen that asked for a location.
+      navigation.pop(2);
+    }
   };
 
   return (

@@ -18,6 +18,20 @@ export function AvailabilityScreen() {
   const { profile, updateProfile } = useAuth();
   const { location, loading, error, shareGps, stopSharing, clearError } = useLocation();
   const available = Boolean(profile?.isDonorAvailable);
+  const canBeAvailable = Boolean(location && profile?.bloodGroup);
+  const toggleAvailability = async () => {
+    if (!available && !canBeAvailable) {
+      Alert.alert(
+        'Add location and blood group first',
+        'Recipients can only find you when a location is shared and your blood group is set. Add those, then turn availability on.',
+      );
+      return;
+    }
+    const updated = await updateProfile({ isDonorAvailable: !available });
+    if (!updated) {
+      Alert.alert('Could not update availability', 'Please check your connection and try again.');
+    }
+  };
 
   const confirmStop = () => {
     Alert.alert('Stop sharing location?', 'Your saved location will be deleted and you will no longer appear in searches.', [
@@ -43,11 +57,17 @@ export function AvailabilityScreen() {
             <Text style={[styles.title, { color: colors.text }]}>Donor availability</Text>
             <Text style={[styles.hint, { color: colors.textMuted }]}>Set your visibility to nearby recipients</Text>
           </View>
-          <AvailabilityBadge available={available} />
+          <AvailabilityBadge available={available && canBeAvailable} />
         </View>
+        {available && !canBeAvailable ? (
+          <Text style={[styles.error, { color: colors.error }]}>
+            Availability is on, but you will not appear in searches until a
+            location is shared and your blood group is set.
+          </Text>
+        ) : null}
         <AppButton
           title={available ? 'Set myself unavailable' : 'Set myself available'}
-          onPress={() => void updateProfile({ isDonorAvailable: !available })}
+          onPress={() => void toggleAvailability()}
           variant={available ? 'outline' : 'primary'}
           icon="heart"
         />

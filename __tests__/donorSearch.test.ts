@@ -54,12 +54,18 @@ describe('progressive donor search', () => {
     expect(toSafeDonor(raw)).not.toHaveProperty('latitude');
   });
 
-  it('enforces the city boundary in the database RPC', () => {
+  it('search RPC enforces a configured boundary but works without one', () => {
     const sql = fs.readFileSync(
-      path.join(__dirname, '../supabase/migrations/0003_location_functions.sql'),
+      path.join(
+        __dirname,
+        '../supabase/migrations/0007_search_filter_and_request_sync.sql',
+      ),
       'utf8',
     );
     expect(sql).toContain('ST_Intersects');
-    expect(sql).toContain('City boundary is not configured');
+    expect(sql).toContain('city_boundary is null');
+    expect(sql).toContain('p_exact_only');
+    expect(sql).toContain("when 'AB+'");
+    expect(sql).not.toContain('City boundary is not configured');
   });
 });

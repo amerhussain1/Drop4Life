@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
@@ -20,6 +21,8 @@ export function DonorDetailsScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'DonorDetails'>>();
   const { user } = useAuth();
   const donor = route.params?.donor;
+  const neededBloodGroup = route.params?.neededBloodGroup;
+  const [sending, setSending] = useState(false);
 
   if (!donor) {
     return (
@@ -43,9 +46,14 @@ export function DonorDetailsScreen() {
               if (!user) {
                 return;
               }
+              if (sending) return;
+              setSending(true);
+              try {
               const request = await requestService.createRequest(
                 {
-                  bloodGroup: donor.bloodGroup,
+                  // The request is for the group the recipient needs, which
+                  // may differ from a compatible donor's own group.
+                  bloodGroup: neededBloodGroup ?? donor.bloodGroup,
                   urgency: 'routine',
                   destinationArea: donor.city ?? 'Agreed meeting area',
                 },
@@ -55,8 +63,24 @@ export function DonorDetailsScreen() {
                 Alert.alert('Could not create request', 'Please try again.');
                 return;
               }
-              await requestService.sendContactRequest(request.id, user.id, donor.userId, false);
+              const contact = await requestService.sendContactRequest(
+                request.id,
+                user.id,
+                donor.userId,
+                false,
+              );
+              if (!contact) {
+                Alert.alert(
+                  'Request created, contact not sent',
+                  'Open Requests to see it, or try sending again. The donor has not been notified yet.',
+                );
+                navigation.navigate('RequestDetails', { requestId: request.id });
+                return;
+              }
               navigation.navigate('RequestDetails', { requestId: request.id });
+              } finally {
+                setSending(false);
+              }
             })();
           },
         },
@@ -113,7 +137,7 @@ export function DonorDetailsScreen() {
         ))}
       </AppCard>
       <SafetyNotice compact />
-      <AppButton title="Request contact" onPress={sendRequest} disabled={!donor.isAvailable} icon="heart" />
+      <AppButton title="Request contact" onPress={sendRequest} loading={sending} disabled={!donor.isAvailable} icon="heart" />
       <AppButton title="Not available — remove for today" onPress={markUnavailable} variant="outline" icon="shield" />
     </Screen>
   );

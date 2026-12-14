@@ -79,6 +79,8 @@ export function CreateRequestScreen() {
                 title={urgency.charAt(0).toUpperCase() + urgency.slice(1)}
                 onPress={() => setValue('urgency', urgency)}
                 variant={values.urgency === urgency ? 'primary' : 'outline'}
+                fullWidth={false}
+                style={styles.urgencyButton}
                 icon={index === 2 ? 'shield' : index === 1 ? 'bell' : 'check'}
               />
             ))}
@@ -111,4 +113,5 @@ const styles = StyleSheet.create({
   label: { ...typography.bodyStrong },
   hint: { ...typography.caption, marginTop: spacing.xxs, marginBottom: spacing.sm },
   urgencyRow: { flexDirection: 'row', gap: spacing.sm },
+  urgencyButton: { flex: 1, paddingHorizontal: spacing.xs },
 });

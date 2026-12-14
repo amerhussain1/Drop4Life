@@ -127,7 +127,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isReady: !loading,
       signUp: async input => {
         const result = await authService.signUp(input);
-        if (result.user) {
+        // No session yet when email confirmation is required: stay signed
+        // out so the user lands on Login, not a broken onboarding flow.
+        if (result.user && !result.needsEmailConfirmation) {
           setUser(result.user);
           await refreshProfile(result.user.id);
         }

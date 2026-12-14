@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
 import { AppIcon } from '../../components/common/AppIcon';
 import { EmptyState } from '../../components/common/EmptyState';
+import { LoadingView } from '../../components/common/LoadingView';
 import { RequestStatusBadge } from '../../components/request/RequestStatusBadge';
 import { Screen } from '../../components/common/Screen';
 import { useAuth } from '../../hooks/useAuth';
@@ -24,20 +25,23 @@ export function RequestsScreen() {
   const [requests, setRequests] = useState<BloodRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      if (userId) {
-        setRequests(await requestService.getRequests(userId));
-      }
-      if (active) {
-        setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+  // Tabs stay mounted, so reload on every focus or incoming/status changes
+  // would never appear.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      (async () => {
+        if (userId) {
+          const list = await requestService.getRequests(userId);
+          if (active) setRequests(list);
+        }
+        if (active) setLoading(false);
+      })();
+      return () => {
+        active = false;
+      };
+    }, [userId]),
+  );
 
   const activeRequests = requests.filter(item => ['pending', 'accepted'].includes(item.status));
 
@@ -49,10 +53,11 @@ export function RequestsScreen() {
         eyebrow="STAY CONNECTED"
       />
 
+      {loading ? <LoadingView message="Loading requests…" /> : null}
       {!loading && activeRequests.length === 0 ? (
         <EmptyState
           title="No active requests"
-          message="When you create a blood request or a donor responds, it will appear here."
+          message="When you create a blood request, or a recipient requests you as a donor, it will appear here."
           icon="requests"
         />
       ) : null}
@@ -68,7 +73,10 @@ export function RequestsScreen() {
               <AppIcon name="heart" color={colors.primaryStrong} size={20} />
             </View>
             <View style={styles.copy}>
-              <Text style={[styles.title, { color: colors.text }]}>Blood group {request.bloodGroup}</Text>
+              <Text style={[styles.title, { color: colors.text }]}>
+                Blood group {request.bloodGroup}
+                {request.recipientId === userId ? ' · Your request' : ' · Incoming request'}
+              </Text>
               <Text style={[styles.meta, { color: colors.textMuted }]}>{request.destinationArea}</Text>
               <Text style={[styles.meta, { color: colors.textMuted }]}>{formatTimestamp(request.createdAt)}</Text>
             </View>

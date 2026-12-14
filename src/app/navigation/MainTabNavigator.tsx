@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { elevation, spacing, typography, useTheme } from '../../theme';
 import { AppIcon, type IconName } from '../../components/common/AppIcon';
 import { HomeScreen } from '../../screens/home/HomeScreen';
@@ -34,6 +35,7 @@ const ProfileIcon = makeTabIcon('Profile');
 export function MainTabNavigator() {
   const { isDonor } = useAppMode();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
@@ -47,8 +49,8 @@ export function MainTabNavigator() {
           backgroundColor: colors.surface,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          height: 66,
-          paddingBottom: spacing.xs,
+          height: 66 + insets.bottom,
+          paddingBottom: spacing.xs + insets.bottom,
           paddingTop: spacing.xs,
           ...elevation(colors.shadow, 2),
         },

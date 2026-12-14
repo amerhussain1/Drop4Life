@@ -48,7 +48,10 @@ export interface DonorSearchResult {
 export interface SearchParams {
   bloodGroup: BloodGroup;
   radiusKm: number;
-  cityId: string;
+  /** Null when no city row is configured yet; radius still restricts results. */
+  cityId: string | null;
   latitude: number;
   longitude: number;
+  /** True = only the exact requested group; false = compatible donor groups. */
+  exactOnly?: boolean;
 }

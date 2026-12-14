@@ -15,13 +15,10 @@ export function clampRadius(radiusKm: number, maximum = MAX_RADIUS_KM): number {
 
 /** Returns the next configured radius, or null once the maximum is reached. */
 export function nextRadius(radiusKm: number): number | null {
-  const index = RADIUS_SEQUENCE_KM.indexOf(
-    clampRadius(radiusKm) as (typeof RADIUS_SEQUENCE_KM)[number],
-  );
-  if (index < 0 || index === RADIUS_SEQUENCE_KM.length - 1) {
-    return null;
-  }
-  return RADIUS_SEQUENCE_KM[index + 1];
+  // Works for any starting radius (e.g. an .env value of 7 km), not only
+  // values that are already in the sequence.
+  const current = clampRadius(radiusKm);
+  return RADIUS_SEQUENCE_KM.find(value => value > current) ?? null;
 }
 
 /** True only when the current radius has too few results and can still grow. */

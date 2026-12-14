@@ -1,5 +1,11 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+  type RouteProp,
+} from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -14,6 +20,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLocation } from '../../hooks/useLocation';
 import { useDonorSearch } from '../../hooks/useDonorSearch';
 import { isDemoMode } from '../../utils/config';
+import { compatibleDonorGroups } from '../../utils/bloodCompatibility';
 import type { AppNavigation, RootStackParamList } from '../../app/navigation/navigationTypes';
 import { spacing, typography, useTheme } from '../../theme';
 
@@ -24,6 +31,7 @@ export function DonorResultsScreen() {
   const { profile } = useAuth();
   const { location } = useLocation();
   const bloodGroup = route.params?.bloodGroup ?? profile?.bloodGroup ?? null;
+  const exactOnly = route.params?.exactOnly ?? false;
   const missingBloodGroup = !bloodGroup;
   const missingLocation = !location;
   const needsSetup = missingBloodGroup || missingLocation;
@@ -31,28 +39,63 @@ export function DonorResultsScreen() {
     radiusKm,
     results,
     loading,
+    hasSearched,
     error,
     explanation,
     city,
+    citiesLoaded,
+    canExpand,
     runSearch,
     expandSearch,
-  } = useDonorSearch(bloodGroup);
+    refreshExclusions,
+  } = useDonorSearch(bloodGroup, {
+    initialRadiusKm: route.params?.radiusKm,
+    exactOnly,
+    cityId: route.params?.cityId,
+  });
+
+  // Applying filters (appliedAt changes) or first opening this screen with a
+  // complete setup runs the search automatically — no second tap needed.
+  const appliedAt = route.params?.appliedAt;
+  const autoKey = `${bloodGroup ?? ''}|${route.params?.radiusKm ?? ''}|${exactOnly}|${route.params?.cityId ?? ''}|${appliedAt ?? 'initial'}`;
+  const lastAutoKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (needsSetup || isDemoMode || !citiesLoaded) return;
+    if (lastAutoKey.current === autoKey) return;
+    lastAutoKey.current = autoKey;
+    void runSearch(route.params?.radiusKm ?? radiusKm);
+    // radiusKm is the hook's synced value; autoKey guards re-runs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoKey, needsSetup, citiesLoaded, runSearch]);
+
+  // A donor removed for today must disappear when returning to results.
+  useFocusEffect(
+    useCallback(() => {
+      void refreshExclusions();
+      // refreshExclusions is recreated each render; run on focus only
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
+
+  const filterSummary = bloodGroup
+    ? `${exactOnly ? `Exact ${bloodGroup}` : `Compatible with ${bloodGroup} (${compatibleDonorGroups(bloodGroup).join(', ')})`} · ${radiusKm} km · ${city ? city.name : 'any city'} · available only`
+    : 'Choose a blood group in filters';
 
   return (
     <Screen>
       <AppHeader
         title="Find donors"
-        subtitle={`Radius ${radiusKm} km · ${city ? city.name : 'city not configured'}`}
+        subtitle={filterSummary}
         eyebrow="SEARCH RESULTS"
       />
       {isDemoMode ? (
         <EmptyState
           title="Configuration required"
-          message="Add your Supabase public URL and anon key to .env, then configure a verified city boundary in the database to enable real donor search. No donors are simulated."
+          message="Add your Supabase public URL and anon key to .env to enable real donor search. No donors are simulated."
         />
       ) : null}
 
-      {needsSetup ? (
+      {needsSetup && !isDemoMode ? (
         <AppCard style={styles.setupCard}>
           <View style={styles.setupHeading}>
             <View style={[styles.setupIcon, { backgroundColor: colors.warningSoft }]}>
@@ -73,40 +116,61 @@ export function DonorResultsScreen() {
             />
           ) : null}
           {missingLocation ? (
-            <AppButton
-              title="Add my location"
-              onPress={() => navigation.navigate('Availability')}
-              variant="outline"
-              icon="location"
-            />
+            <>
+              <AppButton
+                title="Share device GPS"
+                onPress={() => navigation.navigate('GPSSetup')}
+                icon="location"
+              />
+              <AppButton
+                title="Choose location manually"
+                onPress={() => navigation.navigate('ManualLocation')}
+                variant="outline"
+                icon="search"
+              />
+            </>
           ) : null}
         </AppCard>
       ) : null}
 
       <AppButton
-        title="Search nearby donors"
-        onPress={() => void runSearch(route.params?.radiusKm ?? radiusKm, true)}
-        loading={loading}
-        disabled={needsSetup}
+        title={hasSearched ? 'Search again' : 'Search nearby donors'}
+        onPress={() => void runSearch(radiusKm)}
+        loading={loading || !citiesLoaded}
+        disabled={needsSetup || isDemoMode}
         icon="search"
       />
       <AppButton
         title="Search filters"
-        onPress={() => navigation.navigate('SearchFilters', { bloodGroup: bloodGroup ?? undefined, radiusKm })}
+        onPress={() =>
+          navigation.navigate('SearchFilters', {
+            bloodGroup: bloodGroup ?? undefined,
+            radiusKm,
+            exactOnly,
+            cityId: city?.id ?? null,
+          })
+        }
         variant="outline"
         icon="settings"
       />
       {error && !needsSetup ? <ErrorView message={error} /> : null}
       {loading ? <LoadingView message={`Searching within ${radiusKm} km…`} /> : null}
-      {explanation ? (
+      {explanation && hasSearched ? (
         <AppCard style={{ backgroundColor: colors.surfaceElevated }}>
           <AppHeader title="Search summary" subtitle={explanation} />
         </AppCard>
       ) : null}
-      {!loading && !error && !needsSetup && results.length === 0 ? (
+      {!loading && !hasSearched && !needsSetup && !isDemoMode ? (
+        <EmptyState
+          title="Ready to search"
+          message="Tap Search nearby donors, or open Search filters to change blood group, city, or radius."
+          icon="search"
+        />
+      ) : null}
+      {!loading && hasSearched && !error && !needsSetup && results.length === 0 ? (
         <EmptyState
           title="No donors found"
-          message="You can expand the search, change your filters, or try again later. Only available donors inside the city boundary are shown."
+          message={`No available ${exactOnly ? 'exact-group' : 'compatible'} donors within ${radiusKm} km${city ? ` in ${city.name}` : ''}. Expand the radius, change filters, or try again later.`}
           icon="search"
         />
       ) : null}
@@ -114,11 +178,26 @@ export function DonorResultsScreen() {
         <DonorCard
           donor={donor}
           key={donor.userId}
-          onView={() => navigation.navigate('DonorDetails', { donor })}
+          onView={() =>
+            navigation.navigate('DonorDetails', {
+              donor,
+              neededBloodGroup: bloodGroup ?? undefined,
+            })
+          }
         />
       ))}
-      {results.length > 0 ? (
-        <AppButton title="Expand search radius" onPress={expandSearch} variant="secondary" icon="plus" />
+      {hasSearched && canExpand && !loading ? (
+        <AppButton
+          title="Expand search radius"
+          onPress={expandSearch}
+          variant="secondary"
+          icon="plus"
+        />
+      ) : null}
+      {hasSearched && !canExpand ? (
+        <Text style={[styles.maxRadius, { color: colors.textMuted }]}>
+          Maximum search radius reached.
+        </Text>
       ) : null}
       <SafetyNotice compact />
     </Screen>
@@ -132,4 +211,5 @@ const styles = StyleSheet.create({
   setupCopy: { flex: 1 },
   setupTitle: { ...typography.bodyStrong },
   setupText: { ...typography.caption, marginTop: spacing.xxs },
+  maxRadius: { ...typography.caption, textAlign: 'center', marginBottom: spacing.md },
 });

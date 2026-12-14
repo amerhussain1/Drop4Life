@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, useTheme } from '../../theme';
 import { DemoBanner } from './DemoBanner';
@@ -40,6 +40,9 @@ export function Screen({ children, padded = true, scroll = true }: Props) {
           ]}
         />
       </View>
+      <KeyboardAvoidingView
+        style={styles.fill}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={[
@@ -52,6 +55,7 @@ export function Screen({ children, padded = true, scroll = true }: Props) {
       ) : (
         <View style={styles.fill}>{content}</View>
       )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

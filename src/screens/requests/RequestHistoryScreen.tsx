@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
 import { AppIcon } from '../../components/common/AppIcon';
@@ -22,20 +22,22 @@ export function RequestHistoryScreen() {
   const userId = user?.id;
   const [requests, setRequests] = useState<BloodRequest[]>([]);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      if (userId) {
-        const all = await requestService.getRequests(userId);
-        if (active) {
-          setRequests(all.filter(item => !['pending', 'accepted'].includes(item.status)));
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      (async () => {
+        if (userId) {
+          const all = await requestService.getRequests(userId);
+          if (active) {
+            setRequests(all.filter(item => !['pending', 'accepted'].includes(item.status)));
+          }
         }
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+      })();
+      return () => {
+        active = false;
+      };
+    }, [userId]),
+  );
 
   return (
     <Screen>

@@ -1,4 +1,6 @@
+import type { BloodGroup } from '../types/app';
 import type { DonorSearchResult } from '../types/donor';
+import { isCompatibleDonorGroup } from './bloodCompatibility';
 import type { DailyExclusion } from '../types/request';
 import { hasExclusionExpired } from './dateTime';
 
@@ -9,14 +11,14 @@ export function toSafeDonor(raw: DonorSearchResult & Record<string, unknown>): D
     displayName: raw.displayName,
     username: raw.username,
     bloodGroup: raw.bloodGroup,
-    approximateDistanceKm: raw.approximateDistanceKm,
+    approximateDistanceKm: Number(raw.approximateDistanceKm) || 0,
     broadArea: raw.broadArea ?? null,
     city: raw.city ?? null,
     isAvailable: raw.isAvailable,
     lastLocationAt: raw.lastLocationAt ?? null,
     locationSource: raw.locationSource ?? null,
-    ratingCount: raw.ratingCount ?? 0,
-    ratingAverage: raw.ratingAverage ?? null,
+    ratingCount: Number(raw.ratingCount ?? 0) || 0,
+    ratingAverage: raw.ratingAverage == null ? null : Number(raw.ratingAverage),
   };
 }
 
@@ -50,4 +52,26 @@ export function donorsWithinRadius(
   return sortByDistance(
     donors.filter(donor => donor.approximateDistanceKm <= radiusKm),
   );
+}
+
+/**
+ * Client-side safety net so the filter the user picked is always honoured,
+ * even if a stale RPC returns extra rows: compatible (or exact) group only,
+ * available donors only, de-duplicated, nearest first.
+ */
+export function applySearchFilters(
+  donors: DonorSearchResult[],
+  requestedGroup: BloodGroup,
+  radiusKm: number,
+  exactOnly = false,
+): DonorSearchResult[] {
+  const seen = new Set<string>();
+  return donorsWithinRadius(donors, radiusKm).filter(donor => {
+    if (seen.has(donor.userId)) return false;
+    seen.add(donor.userId);
+    return (
+      donor.isAvailable &&
+      isCompatibleDonorGroup(requestedGroup, donor.bloodGroup, exactOnly)
+    );
+  });
 }

@@ -78,6 +78,13 @@ Deno.serve(async (req: Request) => {
         formatted?: string;
         city?: string;
         country?: string;
+        components?: {
+          city?: string;
+          town?: string;
+          village?: string;
+          county?: string;
+          country?: string;
+        };
         geometry?: { lat?: number; lng?: number };
       }>;
     };
@@ -86,8 +93,15 @@ Deno.serve(async (req: Request) => {
       .map(item => ({
         place_id: item.place_id ?? '',
         formatted: item.formatted ?? '',
-        city: item.city ?? null,
-        country: item.country ?? null,
+        // OpenCage puts locality under components, not at the top level.
+        city:
+          item.city ??
+          item.components?.city ??
+          item.components?.town ??
+          item.components?.village ??
+          item.components?.county ??
+          null,
+        country: item.country ?? item.components?.country ?? null,
         geometry: { lat: item.geometry!.lat!, lng: item.geometry!.lng! },
       }));
     return json({ results });

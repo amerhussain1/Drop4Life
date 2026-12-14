@@ -95,7 +95,17 @@ export function EditProfileScreen() {
         />
         <BloodGroupPicker
           value={profile?.bloodGroup ?? null}
-          onChange={group => void updateProfile({ bloodGroup: group })}
+          onChange={group => {
+            void (async () => {
+              const updated = await updateProfile({ bloodGroup: group });
+              if (!updated) {
+                Alert.alert(
+                  'Could not change blood group',
+                  'Please check your connection and try again.',
+                );
+              }
+            })();
+          }}
         />
         <View style={styles.note}>
           <AppIcon name="shield" color={colors.textMuted} size={16} />

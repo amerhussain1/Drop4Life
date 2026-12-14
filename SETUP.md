@@ -73,6 +73,7 @@ The SQL files are in `supabase/migrations/`:
 4. `0004_request_workflows.sql` — reviewed feedback, status notifications, contact-request ownership check.
 5. `0005_username_helpers.sql` — case-insensitive username availability, display-name based suggestions, and Google display-name fallback.
 6. `0006_api_role_grants.sql` — table privileges for the Supabase `authenticated` role and signed-in-only RPC execution.
+7. `0007_search_filter_and_request_sync.sql` — workable search filters (compatible/exact blood group, optional city boundary, seeded Multan row), donor phone-consent policy, and blood-request status sync. **Required for this app version's search; run it in the Supabase SQL Editor if `supabase db push` has not applied it.**
 
 For a hosted Supabase project:
 
@@ -91,9 +92,9 @@ supabase db reset
 
 Enable email/password sign-in in Supabase Auth. If email confirmation is enabled, confirm the test user's email before signing in.
 
-### Configure a real city boundary
+### Configure a real city boundary (optional)
 
-Donor search intentionally refuses to run until a city has a trusted boundary. No boundary or coordinates are invented by this project.
+Donor search works by radius without a city boundary (migration `0007` seeds the Multan city row). If you add a trusted boundary, it is enforced as well. No boundary or coordinates are invented by this project.
 
 Insert the city boundary from an authoritative GIS source. Do not paste demo coordinates into production:
 
@@ -179,7 +180,7 @@ On first launch:
 2. Complete profile setup and choose a blood group.
 3. Choose foreground GPS or a manually searched location.
 4. Switch between donor and recipient mode from Home or Profile.
-5. Recipients can search available donors within the city boundary, send a contact request, and only see a phone number after the donor accepts and consents to sharing it.
+5. Recipients can search available donors by blood group (compatible or exact), city and radius, send a contact request, and only see a phone number after the donor accepts and consents to sharing it. Donors see incoming requests in the Requests tab and choose whether to share their phone when accepting.
 
 ## 7. Verify the project
 
@@ -197,7 +198,7 @@ The test suite includes an explicit check that `app.json` and Android `strings.x
 - **Android SDK 37 missing:** install Android SDK Platform 37 and Build Tools 37.0.0 through Android Studio SDK Manager.
 - **Metro cache issues:** run `npm run start -- --reset-cache`.
 - **Manual location search fails:** check that the OpenCage Edge Function is deployed and the `OPENCAGE_API_KEY` secret is set.
-- **Search says boundary not configured:** insert a verified boundary for the city configured in `.env`.
+- **Search errors mentioning `search_nearby_donors` / `p_exact_only`:** migration `0007_search_filter_and_request_sync.sql` has not run on that Supabase project yet. Paste it into Supabase Dashboard → SQL Editor → Run, then search again.
 - **Gemini explanations look generic:** that is the intentional deterministic fallback; check `GEMINI_API_KEY` and `ENABLE_GEMINI_ASSISTANT` only if AI explanations are desired.
 - **App shows Local demo mode:** fill `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `.env`, then restart Metro with a cache reset.
 - **"Username already taken" for every name / profile details do not persist:** the connected Supabase project has no app tables, so reads and writes fail. Run `supabase link --project-ref YOUR_PROJECT_REF` followed by `supabase db push --remote` to apply migrations `0001`–`0006`, then restart the app. The UI now shows the real database error instead of blaming the username. Google sign-in pre-fills the display name from the Google account; the name typed in profile setup is saved as the display name, and usernames are suggested from it.
