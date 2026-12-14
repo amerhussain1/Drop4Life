@@ -7,7 +7,7 @@ export function AvailabilityBadge({ available }: { available: boolean }) {
   const foreground = available ? colors.success : colors.textMuted;
 
   return (
-    <View style={[styles.badge, { backgroundColor: background }]}>
+    <View style={[styles.badge, { backgroundColor: background, borderColor: foreground }]}>
       <View style={[styles.dot, { backgroundColor: foreground }]} />
       <Text style={[styles.text, { color: foreground }]}>
         {available ? 'Available' : 'Unavailable'}
@@ -20,12 +20,13 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: 6,
+    borderWidth: 1,
     borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
     alignSelf: 'flex-start',
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  text: { ...typography.small },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  text: { ...typography.small, fontWeight: '700' as const },
 });

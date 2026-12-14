@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
@@ -49,25 +49,43 @@ export function ProfileScreen() {
     <Screen>
       <AppHeader title="Profile" subtitle={user?.email ?? ''} eyebrow="YOUR ACCOUNT" />
 
-      <View style={styles.identity}>
-        <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-          <Text style={[styles.avatarText, { color: colors.onPrimary }]}>{initials || 'D'}</Text>
+      <AppCard style={styles.identityCard}>
+        <View style={[styles.identityGlow, { backgroundColor: colors.glow }]} />
+        <View style={styles.identity}>
+          <View style={[styles.avatarRing, { borderColor: colors.border }]}>
+            <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.avatarText, { color: colors.onPrimary }]}>{initials || 'D'}</Text>
+            </View>
+          </View>
+          <View style={styles.identityCopy}>
+            <Text style={[styles.identityName, { color: colors.text }]}>{profile?.displayName ?? 'Your name'}</Text>
+            <Text style={[styles.identityMeta, { color: colors.textMuted }]}>@{profile?.username ?? 'username'}</Text>
+            <View style={[styles.modePill, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
+              <View style={[styles.modeDot, { backgroundColor: colors.primary }]} />
+              <Text style={[styles.modePillText, { color: colors.primaryStrong }]}>
+                {mode === 'donor' ? 'Donor' : 'Recipient'}
+              </Text>
+            </View>
+          </View>
+          {profile?.bloodGroup ? (
+            <View style={[styles.bloodChip, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.bloodChipText, { color: colors.onPrimary }]}>{profile.bloodGroup}</Text>
+            </View>
+          ) : null}
         </View>
-        <View style={styles.identityCopy}>
-          <Text style={[styles.identityName, { color: colors.text }]}>{profile?.displayName ?? 'Your name'}</Text>
-          <Text style={[styles.identityMeta, { color: colors.textMuted }]}>@{profile?.username ?? 'username'}</Text>
-        </View>
-        <View style={[styles.modePill, { backgroundColor: colors.primarySoft }]}>
-          <Text style={[styles.modePillText, { color: colors.primaryStrong }]}>
-            {mode === 'donor' ? 'Donor' : 'Recipient'}
-          </Text>
-        </View>
-      </View>
+      </AppCard>
 
       <AppCard style={styles.card}>
         {details.map((item, index) => (
-          <View key={item.label} style={[styles.detailRow, index === details.length - 1 && styles.lastRow]}>
-            <AppIcon name={item.icon} color={colors.textMuted} size={17} />
+          <View
+            key={item.label}
+            style={[
+              styles.detailRow,
+              index < details.length - 1 && [styles.divider, { borderBottomColor: colors.border }],
+            ]}>
+            <View style={[styles.detailIcon, { backgroundColor: colors.backgroundAlt }]}>
+              <AppIcon name={item.icon} color={colors.primaryStrong} size={17} />
+            </View>
             <Text style={[styles.detailLabel, { color: colors.textMuted }]}>{item.label}</Text>
             <Text style={[styles.detailValue, { color: colors.text }]}>{item.value}</Text>
           </View>
@@ -98,16 +116,24 @@ export function ProfileScreen() {
         disabled={switching}
       />
 
-      <AppCard style={styles.card}>
-        {links.map(link => (
-          <AppButton
+      <AppCard style={styles.menuCard}>
+        {links.map((link, index) => (
+          <Pressable
             key={link.screen}
-            title={link.label}
-            onPress={() => navigation.navigate(link.screen)}
-            variant="ghost"
-            icon={link.icon}
+            accessibilityRole="button"
             accessibilityLabel={link.label}
-          />
+            onPress={() => navigation.navigate(link.screen)}
+            style={({ pressed }) => [
+              styles.menuRow,
+              index < links.length - 1 && [styles.divider, { borderBottomColor: colors.border }],
+              pressed && styles.menuPressed,
+            ]}>
+            <View style={[styles.menuIcon, { backgroundColor: colors.primarySoft }]}>
+              <AppIcon name={link.icon} color={colors.primaryStrong} size={19} />
+            </View>
+            <Text style={[styles.menuLabel, { color: colors.text }]}>{link.label}</Text>
+            <AppIcon name="arrow" color={colors.textMuted} size={17} />
+          </Pressable>
         ))}
       </AppCard>
 
@@ -117,17 +143,44 @@ export function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
-  avatar: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
+  divider: { borderBottomWidth: 1 },
+  identityCard: { overflow: 'hidden', paddingVertical: spacing.xl },
+  identityGlow: {
+    position: 'absolute', top: -90, right: -70, width: 220, height: 220, borderRadius: 110,
+  },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  avatarRing: {
+    width: 78, height: 78, borderRadius: 26, borderWidth: 1,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  avatar: { width: 66, height: 66, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   avatarText: { ...typography.h2 },
-  identityCopy: { flex: 1 },
+  identityCopy: { flex: 1, gap: spacing.xs },
   identityName: { ...typography.h3 },
-  identityMeta: { ...typography.caption, marginTop: spacing.xxs },
-  modePill: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.pill },
-  modePillText: { ...typography.small },
-  card: { marginBottom: spacing.lg },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  lastRow: { paddingBottom: 0 },
-  detailLabel: { ...typography.caption, minWidth: 110 },
+  identityMeta: { ...typography.caption },
+  modePill: {
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
+    borderWidth: 1, paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: radius.pill,
+    marginTop: spacing.xs,
+  },
+  modeDot: { width: 7, height: 7, borderRadius: 4 },
+  modePillText: { ...typography.small, fontWeight: '700' as const },
+  bloodChip: {
+    minWidth: 52, minHeight: 52, borderRadius: 16,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm,
+  },
+  bloodChipText: { ...typography.bodyStrong },
+  card: { paddingVertical: spacing.sm },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  detailIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  detailLabel: { ...typography.caption, flexShrink: 1 },
   detailValue: { ...typography.bodyStrong, flex: 1, textAlign: 'right' },
+  menuCard: { paddingVertical: spacing.xs },
+  menuRow: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+    minHeight: 62, paddingVertical: spacing.sm,
+  },
+  menuIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  menuLabel: { ...typography.bodyStrong, flex: 1 },
+  menuPressed: { opacity: 0.75 },
 });

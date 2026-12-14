@@ -73,7 +73,7 @@ export function SettingsScreen() {
                 style={({ pressed }) => [
                   styles.appearanceOption,
                   {
-                    backgroundColor: selected ? colors.primarySoft : colors.surface,
+                    backgroundColor: selected ? colors.primarySoft : colors.surfaceGlass,
                     borderColor: selected ? colors.primary : colors.border,
                   },
                   pressed && styles.pressed,
@@ -110,7 +110,7 @@ export function SettingsScreen() {
       </AppCard>
 
       <Text style={[styles.section, { color: colors.primaryStrong }]}>LOCATION AND PRIVACY</Text>
-      <AppCard>
+      <AppCard style={styles.card}>
         {location ? (
           <View style={styles.detailRow}>
             <AppIcon name="location" color={colors.primary} size={20} />
@@ -174,7 +174,7 @@ export function SettingsScreen() {
       </AppCard>
 
       <Text style={[styles.section, { color: colors.primaryStrong }]}>NOTIFICATIONS</Text>
-      <AppCard>
+      <AppCard style={styles.card}>
         <View style={styles.detailRow}>
           <AppIcon name="bell" color={colors.primary} size={20} />
           <View style={styles.detailCopy}>
@@ -187,7 +187,7 @@ export function SettingsScreen() {
       </AppCard>
 
       <Text style={[styles.section, { color: colors.primaryStrong }]}>ACCOUNT DATA</Text>
-      <AppCard>
+      <AppCard style={styles.card}>
         <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
           Removing app data cannot be undone. Your Supabase Auth account must be deleted separately.
         </Text>
@@ -198,25 +198,26 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  section: { ...typography.eyebrow, marginTop: spacing.lg, marginBottom: spacing.sm },
+  card: { gap: spacing.md },
+  section: { ...typography.eyebrow, marginTop: spacing.md, paddingHorizontal: spacing.xs },
   sectionTitle: { ...typography.h3 },
-  sectionHint: { ...typography.caption, marginTop: spacing.xs, marginBottom: spacing.md },
-  appearanceRow: { flexDirection: 'row', gap: spacing.sm },
+  sectionHint: { ...typography.caption, lineHeight: 20 },
+  appearanceRow: { flexDirection: 'row', gap: spacing.md },
   appearanceOption: {
     flex: 1,
     borderWidth: 1,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.lg,
+    minHeight: 84,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
-  appearanceLabel: { ...typography.small },
-  detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.md },
+  appearanceLabel: { ...typography.caption, fontWeight: '700' as const },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
   detailCopy: { flex: 1 },
   detailTitle: { ...typography.bodyStrong },
-  error: { ...typography.caption, marginBottom: spacing.sm },
+  error: { ...typography.caption },
   meta: { ...typography.small, marginTop: spacing.sm },
   pressed: { opacity: 0.8 },
 });

@@ -118,6 +118,6 @@ export function ProfileSetupScreen() {
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.md },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingHorizontal: spacing.xs },
   noteText: { ...typography.caption, flex: 1 },
 });

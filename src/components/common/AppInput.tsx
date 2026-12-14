@@ -47,13 +47,13 @@ export function AppInput({
         style={[
           styles.inputWrap,
           {
-            backgroundColor: colors.surface,
+            backgroundColor: colors.surfaceGlass,
             borderColor,
           },
           focused && styles.inputFocused,
         ]}>
         {icon ? (
-          <View style={styles.icon}>
+          <View style={[styles.icon, { backgroundColor: focused ? colors.primarySoft : colors.backgroundAlt }]}>
             <AppIcon name={icon} color={focused ? colors.primary : colors.textMuted} size={18} />
           </View>
         ) : null}
@@ -91,17 +91,18 @@ export function AppInput({
 }
 
 const styles = StyleSheet.create({
-  field: { marginBottom: spacing.lg },
-  label: { ...typography.bodyStrong, marginBottom: spacing.sm },
+  field: { marginBottom: spacing.md },
+  label: { ...typography.bodyStrong, marginBottom: spacing.sm, marginLeft: spacing.xs },
   inputWrap: {
     borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 52,
+    minHeight: 56,
     borderWidth: 1,
+    paddingHorizontal: spacing.xs,
   },
   inputFocused: { borderWidth: 1.6 },
-  icon: { paddingLeft: spacing.md },
+  icon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs },
   input: {
     flex: 1,
     paddingHorizontal: spacing.md,

@@ -18,7 +18,7 @@ import { canRevealPhone } from '../../utils/requestFlow';
 import type { BloodRequest, ContactRequest } from '../../types/request';
 import type { RequestStatus } from '../../types/app';
 import type { AppNavigation, RootStackParamList } from '../../app/navigation/navigationTypes';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 
 export function RequestDetailsScreen() {
   const { colors } = useTheme();
@@ -313,15 +313,15 @@ export function RequestDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  iconWrap: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  card: { gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 50, height: 50, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   title: { ...typography.h3, flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  label: { ...typography.caption, minWidth: 130 },
-  value: { ...typography.caption, flex: 1, textAlign: 'right' },
-  hint: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, borderRadius: 10, padding: spacing.md, marginVertical: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
+  label: { ...typography.caption, flexShrink: 1 },
+  value: { ...typography.caption, fontWeight: '700' as const, flex: 1, textAlign: 'right' },
+  hint: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, padding: spacing.lg },
   hintText: { ...typography.caption, flex: 1 },
   empty: { ...typography.caption },
-  actions: { marginTop: spacing.md },
+  actions: { gap: spacing.md },
 });

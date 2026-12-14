@@ -62,5 +62,5 @@ export function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  message: { ...typography.caption, marginBottom: spacing.md },
+  message: { ...typography.caption, paddingHorizontal: spacing.xs },
 });

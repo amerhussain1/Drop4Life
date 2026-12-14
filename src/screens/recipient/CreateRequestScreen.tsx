@@ -109,9 +109,9 @@ export function CreateRequestScreen() {
 }
 
 const styles = StyleSheet.create({
-  urgencyBlock: { marginBottom: spacing.lg },
-  label: { ...typography.bodyStrong },
-  hint: { ...typography.caption, marginTop: spacing.xxs, marginBottom: spacing.sm },
-  urgencyRow: { flexDirection: 'row', gap: spacing.sm },
-  urgencyButton: { flex: 1, paddingHorizontal: spacing.xs },
+  urgencyBlock: { marginBottom: spacing.md, gap: spacing.sm },
+  label: { ...typography.bodyStrong, marginLeft: spacing.xs },
+  hint: { ...typography.caption, marginLeft: spacing.xs },
+  urgencyRow: { flexDirection: 'row', gap: spacing.md },
+  urgencyButton: { flex: 1, paddingHorizontal: spacing.xs, minHeight: 52 },
 });

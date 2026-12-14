@@ -32,7 +32,7 @@ export function UsernameStatusText({ status }: { status: UsernameStatus }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm, paddingHorizontal: spacing.xs },
   dot: { width: 7, height: 7, borderRadius: 4 },
   text: { ...typography.caption, flex: 1 },
 });

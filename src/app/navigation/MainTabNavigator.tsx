@@ -1,6 +1,7 @@
+import { StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { elevation, spacing, typography, useTheme } from '../../theme';
+import { elevation, radius, spacing, typography, useTheme } from '../../theme';
 import { AppIcon, type IconName } from '../../components/common/AppIcon';
 import { HomeScreen } from '../../screens/home/HomeScreen';
 import { SearchTabScreen } from './SearchTabScreen';
@@ -23,7 +24,16 @@ const ICONS: Record<TabName, IconName> = {
 /** Stable icon components created at module scope to avoid remounting tabs. */
 function makeTabIcon(name: TabName) {
   return function TabIcon({ color, focused }: IconProps) {
-    return <AppIcon name={ICONS[name]} color={color} size={22} stroke={focused ? 2.4 : 1.8} />;
+    const { colors } = useTheme();
+    return (
+      <View
+        style={[
+          styles.tabIcon,
+          { backgroundColor: focused ? colors.primarySoft : 'transparent' },
+        ]}>
+        <AppIcon name={ICONS[name]} color={color} size={22} stroke={focused ? 2.4 : 1.8} />
+      </View>
+    );
   };
 }
 
@@ -43,16 +53,24 @@ export function MainTabNavigator() {
         headerShown: false,
         tabBarActiveTintColor: colors.primaryStrong,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { ...typography.small, marginBottom: spacing.xxs },
-        tabBarItemStyle: { paddingVertical: spacing.xs },
+        tabBarLabelStyle: { ...typography.small, fontWeight: '700', marginTop: 2 },
+        tabBarItemStyle: { paddingVertical: spacing.xs, minHeight: 56 },
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          position: 'absolute',
+          left: spacing.lg,
+          right: spacing.lg,
+          bottom: insets.bottom + spacing.md,
+          height: 72,
+          borderRadius: 26,
+          backgroundColor: colors.surfaceGlass,
+          borderWidth: 1,
+          borderColor: colors.border,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          height: 66 + insets.bottom,
-          paddingBottom: spacing.xs + insets.bottom,
-          paddingTop: spacing.xs,
-          ...elevation(colors.shadow, 2),
+          paddingBottom: spacing.sm,
+          paddingTop: spacing.sm,
+          paddingHorizontal: spacing.sm,
+          ...elevation(colors.shadow, 3),
         },
       }}>
       <Tab.Screen
@@ -82,3 +100,13 @@ export function MainTabNavigator() {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  tabIcon: {
+    minWidth: 52,
+    height: 32,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

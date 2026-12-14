@@ -21,7 +21,7 @@ export function RequestStatusBadge({ status }: { status: RequestStatus }) {
   }[status] ?? { background: colors.backgroundAlt, text: colors.textMuted };
 
   return (
-    <View style={[styles.badge, { backgroundColor: tone.background }]}>
+    <View style={[styles.badge, { backgroundColor: tone.background, borderColor: tone.text }]}>
       <Text style={[styles.text, { color: tone.text }]}>{LABELS[status] ?? status}</Text>
     </View>
   );
@@ -29,10 +29,11 @@ export function RequestStatusBadge({ status }: { status: RequestStatus }) {
 
 const styles = StyleSheet.create({
   badge: {
+    borderWidth: 1,
     borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
     alignSelf: 'flex-start',
   },
-  text: { ...typography.small },
+  text: { ...typography.small, fontWeight: '700' as const },
 });

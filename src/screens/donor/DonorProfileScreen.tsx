@@ -30,10 +30,17 @@ export function DonorProfileScreen() {
         eyebrow="PRIVATE VIEW"
         showBack
       />
-      <AppCard>
-        {details.map(item => (
-          <View key={item.label} style={styles.row}>
-            <AppIcon name={item.icon} color={colors.textMuted} size={17} />
+      <AppCard style={styles.card}>
+        {details.map((item, index) => (
+          <View
+            key={item.label}
+            style={[
+              styles.row,
+              index < details.length - 1 && [styles.divider, { borderBottomColor: colors.border }],
+            ]}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.backgroundAlt }]}>
+              <AppIcon name={item.icon} color={colors.primaryStrong} size={17} />
+            </View>
             <Text style={[styles.label, { color: colors.textMuted }]}>{item.label}</Text>
             <Text style={[styles.value, { color: colors.text }]}>{item.value}</Text>
           </View>
@@ -51,7 +58,10 @@ export function DonorProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  label: { ...typography.caption, minWidth: 130 },
+  divider: { borderBottomWidth: 1 },
+  card: { paddingVertical: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  rowIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  label: { ...typography.caption, flexShrink: 1 },
   value: { ...typography.bodyStrong, flex: 1, textAlign: 'right' },
 });

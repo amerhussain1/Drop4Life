@@ -127,7 +127,7 @@ export function SearchFiltersScreen() {
       style={({ pressed }) => [
         styles.option,
         {
-          backgroundColor: selected ? colors.primarySoft : colors.surface,
+          backgroundColor: selected ? colors.primarySoft : colors.surfaceGlass,
           borderColor: selected ? colors.primary : colors.border,
         },
         pressed && styles.pressed,
@@ -174,11 +174,13 @@ export function SearchFiltersScreen() {
         </AppCard>
       ) : null}
 
-      <BloodGroupPicker
-        value={bloodGroup}
-        onChange={setBloodGroup}
-        label="Required blood group"
-      />
+      <AppCard style={styles.card}>
+        <BloodGroupPicker
+          value={bloodGroup}
+          onChange={setBloodGroup}
+          label="Required blood group"
+        />
+      </AppCard>
 
       <AppCard style={styles.card}>
         <View style={styles.switchRow}>
@@ -248,18 +250,18 @@ export function SearchFiltersScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  label: { ...typography.bodyStrong },
-  hint: { ...typography.caption, marginTop: spacing.xxs, marginBottom: spacing.md },
+  card: { gap: spacing.md },
+  label: { ...typography.h3 },
+  hint: { ...typography.caption, lineHeight: 20 },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
     borderWidth: 1,
-    borderRadius: radius.sm,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    minHeight: 52,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    minHeight: 56,
   },
   radio: {
     width: 20,
@@ -272,6 +274,6 @@ const styles = StyleSheet.create({
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   optionText: { ...typography.bodyStrong, flex: 1 },
   pressed: { opacity: 0.85 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   switchCopy: { flex: 1 },
 });

@@ -82,9 +82,9 @@ export function LocationIntroScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  body: { ...typography.body, marginBottom: spacing.lg },
+  card: { gap: spacing.md },
+  body: { ...typography.body },
   points: { gap: spacing.md },
-  point: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
   pointText: { ...typography.caption, flex: 1 },
 });

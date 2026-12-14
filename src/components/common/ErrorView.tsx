@@ -30,9 +30,8 @@ export function ErrorView({ message, retryLabel = 'Try again', onRetry }: Props)
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     padding: spacing.lg,
-    marginVertical: spacing.md,
   },
   heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { ...typography.h3 },

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
@@ -86,11 +86,18 @@ export function ManualLocationScreen() {
           style={styles.resultCard}
           onPress={() => navigation.navigate('LocationConfirm', { place })}
           accessibilityLabel={`Select ${place.label}`}>
-          <Text style={[styles.label, { color: colors.text }]}>{place.label}</Text>
-          <Text style={[styles.meta, { color: colors.textMuted }]}>
-            {[place.city, place.country].filter(Boolean).join(', ') || 'Location details unavailable'}
-          </Text>
-          <AppIcon name="arrow" color={colors.primaryStrong} size={16} />
+          <View style={styles.resultRow}>
+            <View style={[styles.resultIcon, { backgroundColor: colors.primarySoft }]}>
+              <AppIcon name="location" color={colors.primaryStrong} size={19} />
+            </View>
+            <View style={styles.resultCopy}>
+              <Text style={[styles.label, { color: colors.text }]}>{place.label}</Text>
+              <Text style={[styles.meta, { color: colors.textMuted }]}>
+                {[place.city, place.country].filter(Boolean).join(', ') || 'Location details unavailable'}
+              </Text>
+            </View>
+            <AppIcon name="arrow" color={colors.primaryStrong} size={17} />
+          </View>
         </AppCard>
       ))}
     </Screen>
@@ -98,8 +105,11 @@ export function ManualLocationScreen() {
 }
 
 const styles = StyleSheet.create({
-  resultCard: { marginBottom: spacing.md },
-  card: { marginBottom: spacing.lg },
+  resultCard: { gap: spacing.md },
+  card: { gap: spacing.md },
+  resultRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  resultIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  resultCopy: { flex: 1 },
   label: { ...typography.bodyStrong },
-  meta: { ...typography.caption, marginTop: spacing.xs, marginBottom: spacing.sm },
+  meta: { ...typography.caption, marginTop: spacing.xxs },
 });

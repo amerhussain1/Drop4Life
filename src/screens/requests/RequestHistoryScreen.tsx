@@ -14,7 +14,7 @@ import { formatTimestamp } from '../../utils/dateTime';
 import type { BloodRequest } from '../../types/request';
 import type { RequestStatus } from '../../types/app';
 import type { AppNavigation } from '../../app/navigation/navigationTypes';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 
 export function RequestHistoryScreen() {
   const { colors } = useTheme();
@@ -73,9 +73,9 @@ export function RequestHistoryScreen() {
             </View>
             <RequestStatusBadge status={request.status as RequestStatus} />
           </View>
-          <View style={[styles.footer, { backgroundColor: colors.backgroundAlt }]}>
-            <AppIcon name="arrow" color={colors.primaryStrong} size={15} />
+          <View style={[styles.footer, { backgroundColor: colors.primarySoft }]}>
             <Text style={[styles.footerText, { color: colors.primaryStrong }]}>View details</Text>
+            <AppIcon name="arrow" color={colors.primaryStrong} size={17} />
           </View>
         </AppCard>
       ))}
@@ -84,12 +84,12 @@ export function RequestHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  iconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 50, height: 50, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },
   title: { ...typography.bodyStrong },
   meta: { ...typography.caption, marginTop: spacing.xxs },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: 10, padding: spacing.sm, marginTop: spacing.md },
-  footerText: { ...typography.small },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: radius.md, paddingHorizontal: spacing.lg, minHeight: 46 },
+  footerText: { ...typography.bodyStrong },
 });

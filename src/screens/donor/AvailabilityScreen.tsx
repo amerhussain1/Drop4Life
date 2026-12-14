@@ -10,7 +10,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLocation } from '../../hooks/useLocation';
 import { formatLocationFreshness, formatTimestamp } from '../../utils/dateTime';
 import type { AppNavigation } from '../../app/navigation/navigationTypes';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 
 export function AvailabilityScreen() {
   const { colors } = useTheme();
@@ -137,17 +137,17 @@ export function AvailabilityScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  iconWrap: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   heading: { flex: 1 },
-  title: { ...typography.bodyStrong },
+  title: { ...typography.h3 },
   hint: { ...typography.caption },
-  section: { ...typography.eyebrow, marginBottom: spacing.sm },
-  details: { gap: spacing.xs, marginBottom: spacing.md },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  detailLabel: { ...typography.caption, minWidth: 90 },
-  detailValue: { ...typography.caption, flex: 1, textAlign: 'right' },
-  hintBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: 12, padding: spacing.md, marginBottom: spacing.md },
-  error: { ...typography.caption, marginBottom: spacing.sm },
+  section: { ...typography.eyebrow, marginTop: spacing.md, paddingHorizontal: spacing.xs },
+  details: { gap: spacing.sm },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
+  detailLabel: { ...typography.caption, flexShrink: 1 },
+  detailValue: { ...typography.caption, fontWeight: '700' as const, flex: 1, textAlign: 'right' },
+  hintBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, padding: spacing.lg },
+  error: { ...typography.caption },
 });

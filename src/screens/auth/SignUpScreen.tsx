@@ -123,5 +123,5 @@ export function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  error: { ...typography.caption, marginBottom: spacing.md },
+  error: { ...typography.caption, paddingHorizontal: spacing.xs },
 });

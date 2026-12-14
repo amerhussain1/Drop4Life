@@ -8,7 +8,7 @@ export function LoadingView({ message = 'Loading…' }: { message?: string }) {
       <View
         style={[
           styles.card,
-          { backgroundColor: colors.surface, borderColor: colors.border },
+          { backgroundColor: colors.surfaceGlass, borderColor: colors.border },
         ]}>
         <ActivityIndicator color={colors.primary} size="large" />
         <Text style={[styles.text, { color: colors.textMuted }]}>{message}</Text>
@@ -20,9 +20,9 @@ export function LoadingView({ message = 'Loading…' }: { message?: string }) {
 const styles = StyleSheet.create({
   container: { alignItems: 'center', padding: spacing.xl, flex: 1, justifyContent: 'center' },
   card: {
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    padding: spacing.xl,
+    padding: spacing.xxl,
     alignItems: 'center',
     minWidth: 180,
   },

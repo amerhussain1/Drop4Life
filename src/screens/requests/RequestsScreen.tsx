@@ -82,9 +82,9 @@ export function RequestsScreen() {
             </View>
             <RequestStatusBadge status={request.status as RequestStatus} />
           </View>
-          <View style={[styles.footer, { backgroundColor: colors.backgroundAlt }]}>
-            <AppIcon name="arrow" color={colors.primaryStrong} size={16} />
+          <View style={[styles.footer, { backgroundColor: colors.primarySoft }]}>
             <Text style={[styles.footerText, { color: colors.primaryStrong }]}>View details</Text>
+            <AppIcon name="arrow" color={colors.primaryStrong} size={17} />
           </View>
         </AppCard>
       ))}
@@ -100,12 +100,12 @@ export function RequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  iconWrap: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  iconWrap: { width: 50, height: 50, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },
-  title: { ...typography.bodyStrong },
+  title: { ...typography.bodyStrong, flexShrink: 1 },
   meta: { ...typography.caption, marginTop: spacing.xxs },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.sm, padding: spacing.sm, marginTop: spacing.md },
-  footerText: { ...typography.small },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: radius.md, paddingHorizontal: spacing.lg, minHeight: 46 },
+  footerText: { ...typography.bodyStrong },
 });

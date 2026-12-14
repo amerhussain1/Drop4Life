@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { AppCard } from '../common/AppCard';
 import { AppIcon, type IconName } from '../common/AppIcon';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 import { formatLocationFreshness } from '../../utils/dateTime';
 import type { DonorSearchResult } from '../../types/donor';
 import { AvailabilityBadge } from './AvailabilityBadge';
@@ -31,7 +31,7 @@ export function DonorCard({ donor, onView }: Props) {
     <AppCard style={styles.card} onPress={onView} accessibilityLabel={`View donor ${donor.displayName}`}>
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
-          <AppIcon name="profile" color={colors.primaryStrong} size={20} />
+          <AppIcon name="profile" color={colors.primaryStrong} size={24} />
         </View>
         <View style={styles.heading}>
           <Text style={[styles.name, { color: colors.text }]}>{donor.displayName}</Text>
@@ -56,22 +56,22 @@ export function DonorCard({ donor, onView }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  avatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  card: {},
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
+  avatar: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   heading: { flex: 1 },
   name: { ...typography.h3 },
   subtitle: { ...typography.small },
-  details: { gap: spacing.xs, marginBottom: spacing.md },
-  detail: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  details: { gap: spacing.sm, marginBottom: spacing.md },
+  detail: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   detailText: { ...typography.caption, flex: 1 },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 10,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    minHeight: 48,
   },
   actionText: { ...typography.bodyStrong },
 });

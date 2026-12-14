@@ -26,7 +26,7 @@ export function BloodGroupPicker({ value, onChange, label = 'Blood group' }: Pro
               style={({ pressed }) => [
                 styles.pill,
                 {
-                  backgroundColor: selected ? colors.primary : colors.surface,
+                  backgroundColor: selected ? colors.primary : colors.surfaceGlass,
                   borderColor: selected ? colors.primary : colors.border,
                 },
                 pressed && styles.pressed,
@@ -43,14 +43,15 @@ export function BloodGroupPicker({ value, onChange, label = 'Blood group' }: Pro
 }
 
 const styles = StyleSheet.create({
-  field: { marginBottom: spacing.lg },
+  field: { marginBottom: spacing.md },
   label: { ...typography.bodyStrong, marginBottom: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   pill: {
     borderWidth: 1,
-    borderRadius: radius.sm,
-    minWidth: 58,
-    minHeight: 48,
+    borderRadius: radius.md,
+    flexGrow: 1,
+    flexBasis: '21%',
+    minHeight: 52,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,

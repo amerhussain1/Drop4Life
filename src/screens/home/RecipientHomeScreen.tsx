@@ -41,10 +41,17 @@ export function RecipientHomeScreen() {
         Search starts at {RADIUS_SEQUENCE_KM[0]} km and can expand up to{' '}
         {RADIUS_SEQUENCE_KM[RADIUS_SEQUENCE_KM.length - 1]} km, within the configured city boundary.
       </Text>
-      <View style={styles.details}>
-        {details.map(item => (
-          <View key={item.label} style={styles.detailRow}>
-            <AppIcon name={item.icon} color={colors.textMuted} size={16} />
+      <View style={[styles.details, { backgroundColor: colors.backgroundAlt, borderColor: colors.border }]}>
+        {details.map((item, index) => (
+          <View
+            key={item.label}
+            style={[
+              styles.detailRow,
+              index < details.length - 1 && [styles.divider, { borderBottomColor: colors.border }],
+            ]}>
+            <View style={[styles.detailIcon, { backgroundColor: colors.surfaceGlass }]}>
+              <AppIcon name={item.icon} color={colors.primaryStrong} size={16} />
+            </View>
             <Text style={[styles.detailLabel, { color: colors.textMuted }]}>{item.label}</Text>
             <Text style={[styles.detailValue, { color: colors.text }]}>{item.value}</Text>
           </View>
@@ -66,13 +73,15 @@ export function RecipientHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  iconWrap: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  title: { ...typography.bodyStrong },
-  body: { ...typography.caption, marginBottom: spacing.md },
-  details: { gap: spacing.sm, marginBottom: spacing.lg },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  detailLabel: { ...typography.caption, minWidth: 100 },
-  detailValue: { ...typography.caption, flex: 1, textAlign: 'right' },
+  divider: { borderBottomWidth: 1 },
+  card: { gap: spacing.md },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  title: { ...typography.h3, flex: 1 },
+  body: { ...typography.caption },
+  details: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  detailIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  detailLabel: { ...typography.caption, flexShrink: 1 },
+  detailValue: { ...typography.caption, fontWeight: '700' as const, flex: 1, textAlign: 'right' },
 });

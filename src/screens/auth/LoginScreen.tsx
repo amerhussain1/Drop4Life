@@ -88,6 +88,6 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  error: { ...typography.caption, marginBottom: spacing.md },
-  link: { ...typography.bodyStrong, marginTop: spacing.sm, textAlign: 'center', paddingVertical: spacing.md },
+  error: { ...typography.caption, paddingHorizontal: spacing.xs },
+  link: { ...typography.bodyStrong, textAlign: 'center', paddingVertical: spacing.md, minHeight: 48 },
 });

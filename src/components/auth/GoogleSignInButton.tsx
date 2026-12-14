@@ -42,7 +42,7 @@ export function GoogleSignInButton({ label = 'Continue with Google' }: Props) {
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.surfaceGlass,
           borderColor: colors.borderStrong,
           ...elevation(colors.shadow, 1),
         },
@@ -76,7 +76,7 @@ export function AuthDivider({ label }: { label: string }) {
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: radius.md,
     borderWidth: 1,
     flexDirection: 'row',
@@ -84,14 +84,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    marginBottom: spacing.sm,
   },
   icon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   iconText: { color: '#4285F4', fontSize: 18, fontWeight: '700', textAlign: 'center' },
   label: { ...typography.button },
   disabled: { opacity: 0.6 },
   pressed: { opacity: 0.85 },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: spacing.md },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: spacing.sm },
   dividerLine: { flex: 1, height: 1 },
   dividerLabel: { ...typography.caption, marginHorizontal: spacing.sm },
 });

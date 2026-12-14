@@ -11,7 +11,7 @@ export function SafetyNotice({ compact = false }: { compact?: boolean }) {
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.warningSoft, borderLeftColor: colors.warning },
+        { backgroundColor: colors.warningSoft, borderColor: colors.border },
       ]}>
       <View style={styles.heading}>
         <AppIcon name="shield" color={colors.warning} size={18} />
@@ -29,13 +29,12 @@ export function SafetyNotice({ compact = false }: { compact?: boolean }) {
 
 const styles = StyleSheet.create({
   container: {
-    borderLeftWidth: 3,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginVertical: spacing.lg,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
   },
   heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { ...typography.bodyStrong },
-  text: { ...typography.caption, marginTop: spacing.sm },
+  text: { ...typography.caption, marginTop: spacing.sm, lineHeight: 20 },
   footnote: { ...typography.small, marginTop: spacing.sm },
 });

@@ -30,7 +30,7 @@ export function ModePicker({ value, onChange }: Props) {
             style={({ pressed }) => [
               styles.option,
               {
-                backgroundColor: selected ? colors.primarySoft : colors.surface,
+                backgroundColor: selected ? colors.primarySoft : colors.surfaceGlass,
                 borderColor: selected ? colors.primary : colors.border,
               },
               pressed && styles.pressed,
@@ -59,18 +59,19 @@ export function ModePicker({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  field: { marginBottom: spacing.lg },
+  field: { marginBottom: spacing.md },
   label: { ...typography.bodyStrong, marginBottom: spacing.sm },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    minHeight: 76,
   },
-  iconWrap: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  iconWrap: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },
   title: { ...typography.bodyStrong },
   description: { ...typography.caption, marginTop: spacing.xxs },

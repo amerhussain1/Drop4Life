@@ -73,13 +73,13 @@ export function DonorHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  iconWrap: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   heading: { flex: 1 },
-  title: { ...typography.bodyStrong },
+  title: { ...typography.h3 },
   hint: { ...typography.small },
-  body: { ...typography.caption, marginBottom: spacing.md },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.sm, padding: spacing.sm, marginBottom: spacing.md },
+  body: { ...typography.caption },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, padding: spacing.lg },
   location: { ...typography.caption, flex: 1 },
 });

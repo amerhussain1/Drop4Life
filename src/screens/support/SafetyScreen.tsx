@@ -46,9 +46,9 @@ export function SafetyScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  iconWrap: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  title: { ...typography.h3 },
-  body: { ...typography.caption },
+  card: { gap: spacing.md },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  title: { ...typography.h3, flex: 1 },
+  body: { ...typography.caption, lineHeight: 20 },
 });

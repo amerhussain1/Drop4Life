@@ -42,7 +42,7 @@ export function UsernameSuggestions({ suggestions, loading = false, onSelect }: 
 }
 
 const styles = StyleSheet.create({
-  container: { marginBottom: spacing.lg },
+  container: { marginBottom: spacing.md },
   label: { ...typography.bodyStrong, marginBottom: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minHeight: 44, justifyContent: 'center' },

@@ -120,6 +120,6 @@ export function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.xs },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingHorizontal: spacing.xs },
   noteText: { ...typography.caption, flex: 1 },
 });

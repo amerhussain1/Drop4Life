@@ -59,6 +59,6 @@ export function BloodGroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginTop: spacing.md },
   noteText: { ...typography.caption, flex: 1 },
 });

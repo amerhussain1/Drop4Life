@@ -9,7 +9,7 @@ import { Screen } from '../../components/common/Screen';
 import { useAuth } from '../../hooks/useAuth';
 import { useLocation } from '../../hooks/useLocation';
 import type { RootStackParamList, AppNavigation } from '../../app/navigation/navigationTypes';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 
 export function LocationConfirmScreen() {
   const { colors } = useTheme();
@@ -94,13 +94,13 @@ export function LocationConfirmScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  iconWrap: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconWrap: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },
   label: { ...typography.h3 },
   meta: { ...typography.caption, marginTop: spacing.xs },
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, borderRadius: 12, padding: spacing.md },
+  note: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, padding: spacing.lg },
   noteText: { ...typography.caption, flex: 1 },
-  error: { ...typography.caption, marginTop: spacing.sm },
+  error: { ...typography.caption },
 });

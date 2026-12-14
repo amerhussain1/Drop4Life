@@ -9,13 +9,13 @@ interface Props {
 }
 
 export function AppCard({ children, onPress, style, accessibilityLabel }: Props) {
-  const { colors, spacing } = useTheme();
+  const { colors } = useTheme();
   const cardStyle: ViewStyle = {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceGlass,
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: 18,
     ...elevation(colors.shadow, 1),
   };
 
@@ -28,7 +28,7 @@ export function AppCard({ children, onPress, style, accessibilityLabel }: Props)
         style={({ pressed }) => [
           cardStyle,
           styles.pressable,
-          pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] },
+          pressed && { opacity: 0.92, transform: [{ scale: 0.985 }] },
           style,
         ]}>
         {children}

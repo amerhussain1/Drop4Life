@@ -12,7 +12,7 @@ import { useLocation } from '../../hooks/useLocation';
 import { formatLocationFreshness, formatTimestamp } from '../../utils/dateTime';
 import { openAppSettings } from '../../services/location/permissionService';
 import type { AppNavigation } from '../../app/navigation/navigationTypes';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 
 export function GPSSetupScreen() {
   const { colors } = useTheme();
@@ -107,12 +107,12 @@ export function GPSSetupScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
+  card: { gap: spacing.md },
   body: { ...typography.body },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   copy: { flex: 1 },
   saved: { ...typography.bodyStrong },
   meta: { ...typography.caption, marginTop: spacing.xs },
-  success: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: 12, padding: spacing.md, marginBottom: spacing.md },
+  success: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, padding: spacing.lg },
   successText: { ...typography.caption, flex: 1 },
 });

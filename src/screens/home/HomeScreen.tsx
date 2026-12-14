@@ -44,12 +44,17 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <View style={[styles.hero, { backgroundColor: colors.primary }]}>
-        <View style={[styles.heroGlow, { backgroundColor: colors.primaryStrong }]} />
+      <View style={[styles.hero, { backgroundColor: colors.primaryDeep }]}>
+        <View style={[styles.heroGlow, { backgroundColor: colors.primary }]} />
+        <View style={[styles.heroRing, { borderColor: colors.onPrimary }]} />
+        <View style={[styles.heroRingSmall, { borderColor: colors.onPrimary }]} />
+        <View style={styles.heroHeart}>
+          <AppIcon name="heart" color={colors.onPrimary} size={92} stroke={1.4} />
+        </View>
         <View style={styles.heroContent}>
-          <View style={[styles.brandRow, { backgroundColor: colors.onPrimary }]}>
-            <AppIcon name="heart" color={colors.primary} size={18} />
-            <Text style={[styles.brand, { color: colors.primary }]}>{APP_NAME}</Text>
+          <View style={styles.brandRow}>
+            <AppIcon name="heart" color={colors.onPrimary} size={17} />
+            <Text style={[styles.brand, { color: colors.onPrimary }]}>{APP_NAME}</Text>
           </View>
           <Text style={[styles.headline, { color: colors.onPrimary }]}>
             Every drop{'\n'}makes a difference.
@@ -134,34 +139,45 @@ const styles = StyleSheet.create({
   hero: {
     borderRadius: radius.xl,
     overflow: 'hidden',
-    minHeight: 184,
-    marginBottom: spacing.xl,
+    minHeight: 208,
     justifyContent: 'flex-end',
   },
-  heroGlow: { position: 'absolute', top: -80, right: -60, width: 240, height: 240, borderRadius: 120, opacity: 0.55 },
+  heroGlow: { position: 'absolute', top: -110, right: -70, width: 270, height: 270, borderRadius: 135, opacity: 0.75 },
+  heroRing: {
+    position: 'absolute', top: -70, right: -30, width: 190, height: 190, borderRadius: 95,
+    borderWidth: 1, opacity: 0.22,
+  },
+  heroRingSmall: {
+    position: 'absolute', bottom: -80, left: -50, width: 170, height: 170, borderRadius: 85,
+    borderWidth: 1, opacity: 0.14,
+  },
+  heroHeart: { position: 'absolute', right: spacing.lg, bottom: spacing.lg, opacity: 0.16 },
   heroContent: { padding: spacing.xl },
   brandRow: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
     borderRadius: radius.pill,
-    marginBottom: spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    marginBottom: spacing.lg,
   },
   brand: { ...typography.eyebrow },
   headline: { ...typography.h1 },
-  heroCopy: { ...typography.caption, marginTop: spacing.sm, maxWidth: '82%', opacity: 0.9 },
-  modeCard: { marginBottom: spacing.lg },
+  heroCopy: { ...typography.body, marginTop: spacing.md, maxWidth: '84%', opacity: 0.92 },
+  modeCard: { gap: spacing.md },
   modeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   eyebrow: { ...typography.eyebrow },
   modeValue: { ...typography.h2, marginTop: spacing.xs },
-  modeIcon: { width: 46, height: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  modeHint: { ...typography.caption, marginVertical: spacing.md },
-  quickRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
-  quickCard: { flex: 1, alignItems: 'center', paddingVertical: spacing.md, paddingHorizontal: spacing.xs },
-  quickIcon: { width: 38, height: 38, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  modeIcon: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  modeHint: { ...typography.caption },
+  quickRow: { flexDirection: 'row', gap: spacing.md },
+  quickCard: { flex: 1, alignItems: 'center', paddingVertical: spacing.lg, paddingHorizontal: spacing.sm, minHeight: 118 },
+  quickIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
   quickTitle: { ...typography.bodyStrong },
   quickHint: { ...typography.small, marginTop: spacing.xxs, textAlign: 'center' },
 });

@@ -44,7 +44,7 @@ export function AppButton({
       shadow: colors.shadow,
     },
     outline: {
-      background: colors.surface,
+      background: colors.surfaceGlass,
       text: colors.primaryStrong,
       border: colors.borderStrong,
       shadow: colors.shadow,
@@ -77,7 +77,7 @@ export function AppButton({
         {
           backgroundColor: tone.background,
           borderColor: tone.border,
-          ...elevation(tone.shadow, variant === 'primary' ? 2 : 1),
+          ...(variant === 'ghost' ? null : elevation(tone.shadow, variant === 'primary' ? 2 : 1)),
         },
         style,
         isDisabled && styles.disabled,
@@ -97,18 +97,18 @@ export function AppButton({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: radius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    marginBottom: spacing.sm,
+    paddingVertical: spacing.sm,
   },
   fullWidth: { width: '100%' },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   textWithIcon: { marginLeft: spacing.sm },
   text: { ...typography.button, flexShrink: 1, textAlign: 'center' },
   disabled: { opacity: 0.5 },
-  pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
+  pressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
 });

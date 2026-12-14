@@ -13,7 +13,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { requestService } from '../../services/requests/requestService';
 import { formatLocationFreshness } from '../../utils/dateTime';
 import type { AppNavigation, RootStackParamList } from '../../app/navigation/navigationTypes';
-import { spacing, typography, useTheme } from '../../theme';
+import { radius, spacing, typography, useTheme } from '../../theme';
 
 export function DonorDetailsScreen() {
   const { colors } = useTheme();
@@ -128,13 +128,22 @@ export function DonorDetailsScreen() {
           <Text style={[styles.name, { color: colors.text }]}>{donor.displayName}</Text>
           <AvailabilityBadge available={donor.isAvailable} />
         </View>
-        {details.map(item => (
-          <View key={item.label} style={styles.detail}>
-            <AppIcon name={item.icon} color={colors.textMuted} size={16} />
-            <Text style={[styles.detailLabel, { color: colors.textMuted }]}>{item.label}</Text>
-            <Text style={[styles.detailValue, { color: colors.text }]}>{item.value}</Text>
-          </View>
-        ))}
+        <View style={[styles.detailsPanel, { backgroundColor: colors.backgroundAlt, borderColor: colors.border }]}>
+          {details.map((item, index) => (
+            <View
+              key={item.label}
+              style={[
+                styles.detail,
+                index < details.length - 1 && [styles.divider, { borderBottomColor: colors.border }],
+              ]}>
+              <View style={[styles.detailIcon, { backgroundColor: colors.surfaceGlass }]}>
+                <AppIcon name={item.icon} color={colors.primaryStrong} size={16} />
+              </View>
+              <Text style={[styles.detailLabel, { color: colors.textMuted }]}>{item.label}</Text>
+              <Text style={[styles.detailValue, { color: colors.text }]}>{item.value}</Text>
+            </View>
+          ))}
+        </View>
       </AppCard>
       <SafetyNotice compact />
       <AppButton title="Request contact" onPress={sendRequest} loading={sending} disabled={!donor.isAvailable} icon="heart" />
@@ -144,11 +153,14 @@ export function DonorDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  divider: { borderBottomWidth: 1 },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  avatar: { width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   name: { ...typography.h3, flex: 1 },
-  detail: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  detailLabel: { ...typography.caption, minWidth: 110 },
-  detailValue: { ...typography.caption, flex: 1, textAlign: 'right' },
+  detailsPanel: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
+  detail: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  detailIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  detailLabel: { ...typography.caption, flexShrink: 1 },
+  detailValue: { ...typography.caption, fontWeight: '700' as const, flex: 1, textAlign: 'right' },
 });

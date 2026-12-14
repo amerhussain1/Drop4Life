@@ -157,8 +157,14 @@ export function DonorResultsScreen() {
       {error && !needsSetup ? <ErrorView message={error} /> : null}
       {loading ? <LoadingView message={`Searching within ${radiusKm} km…`} /> : null}
       {explanation && hasSearched ? (
-        <AppCard style={{ backgroundColor: colors.surfaceElevated }}>
-          <AppHeader title="Search summary" subtitle={explanation} />
+        <AppCard style={styles.summaryCard}>
+          <View style={styles.summaryHeading}>
+            <View style={[styles.summaryIcon, { backgroundColor: colors.primarySoft }]}>
+              <AppIcon name="search" color={colors.primaryStrong} size={18} />
+            </View>
+            <Text style={[styles.summaryTitle, { color: colors.text }]}>Search summary</Text>
+          </View>
+          <Text style={[styles.summaryText, { color: colors.textMuted }]}>{explanation}</Text>
         </AppCard>
       ) : null}
       {!loading && !hasSearched && !needsSetup && !isDemoMode ? (
@@ -206,11 +212,16 @@ export function DonorResultsScreen() {
 }
 
 const styles = StyleSheet.create({
-  setupCard: { marginBottom: spacing.lg },
-  setupHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  setupIcon: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  setupCard: { gap: spacing.md },
+  setupHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  setupIcon: { width: 50, height: 50, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   setupCopy: { flex: 1 },
-  setupTitle: { ...typography.bodyStrong },
+  setupTitle: { ...typography.h3 },
   setupText: { ...typography.caption, marginTop: spacing.xxs },
-  maxRadius: { ...typography.caption, textAlign: 'center', marginBottom: spacing.md },
+  summaryCard: { gap: spacing.md },
+  summaryHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  summaryIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  summaryTitle: { ...typography.h3, flex: 1 },
+  summaryText: { ...typography.caption, lineHeight: 20 },
+  maxRadius: { ...typography.caption, textAlign: 'center', paddingVertical: spacing.xs },
 });

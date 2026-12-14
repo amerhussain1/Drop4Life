@@ -24,9 +24,8 @@ export function DemoBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,

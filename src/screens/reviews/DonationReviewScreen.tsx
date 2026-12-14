@@ -71,7 +71,14 @@ export function DonationReviewScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 onPress={() => setRating(value)}
-                style={({ pressed }) => [styles.star, pressed && styles.pressed]}>
+                style={({ pressed }) => [
+                  styles.star,
+                  {
+                    backgroundColor: selected ? colors.warningSoft : colors.backgroundAlt,
+                    borderColor: selected ? colors.warning : colors.border,
+                  },
+                  pressed && styles.pressed,
+                ]}>
                 <Text style={[styles.starText, { color: selected ? colors.warning : colors.border }]}>★</Text>
               </Pressable>
             );
@@ -100,20 +107,20 @@ export function DonationReviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.lg },
-  label: { ...typography.bodyStrong },
-  hint: { ...typography.caption, marginTop: spacing.xxs, marginBottom: spacing.md },
-  stars: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },
+  card: { gap: spacing.md },
+  label: { ...typography.h3 },
+  hint: { ...typography.caption, lineHeight: 20 },
+  stars: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   star: {
     flex: 1,
-    height: 56,
+    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
   },
-  starText: { fontSize: 30, lineHeight: 34 },
-  ratingText: { ...typography.caption, textAlign: 'center', marginTop: spacing.sm },
+  starText: { fontSize: 34, lineHeight: 38 },
+  ratingText: { ...typography.caption, fontWeight: '700' as const, textAlign: 'center' },
   pressed: { opacity: 0.75 },
 });
