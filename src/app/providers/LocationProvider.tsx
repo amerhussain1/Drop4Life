@@ -21,15 +21,20 @@ const LocationContext = createContext<LocationContextValue | null>(null);
 export function LocationProvider({ children }: { children: ReactNode }) {
   const { user, updateProfile } = useAuth();
   const [location, setLocation] = useState<SavedLocation | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!user) {
       setLocation(null);
+      setLoading(false);
       return;
     }
-    setLocation(await getSavedLocation(user.id));
+    try {
+      setLocation(await getSavedLocation(user.id));
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   useEffect(() => {

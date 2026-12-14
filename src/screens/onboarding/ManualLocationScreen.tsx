@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
@@ -23,18 +23,26 @@ export function ManualLocationScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
+  const searchSeq = useRef(0);
 
   const onSearch = async () => {
+    if (query.trim().length < 2) {
+      setError('Enter at least 2 characters to search.');
+      return;
+    }
+    const seq = ++searchSeq.current;
     setLoading(true);
     setError(null);
     setSearched(true);
     try {
-      setResults(await searchPlaces(query));
+      const found = await searchPlaces(query.trim());
+      if (seq === searchSeq.current) setResults(found);
     } catch (caught) {
+      if (seq !== searchSeq.current) return;
       setResults([]);
       setError(caught instanceof Error ? caught.message : 'Location search failed.');
     } finally {
-      setLoading(false);
+      if (seq === searchSeq.current) setLoading(false);
     }
   };
 
@@ -50,7 +58,13 @@ export function ManualLocationScreen() {
         <AppInput
           label="Place"
           value={query}
-          onChangeText={setQuery}
+          onChangeText={value => {
+            setQuery(value);
+            setResults([]);
+            setSearched(false);
+          }}
+          returnKeyType="search"
+          onSubmitEditing={() => void onSearch()}
           placeholder="e.g. Multan, Pakistan"
           autoCapitalize="sentences"
           icon="search"
@@ -69,6 +83,7 @@ export function ManualLocationScreen() {
       {results.map(place => (
         <AppCard
           key={place.placeId}
+          style={styles.resultCard}
           onPress={() => navigation.navigate('LocationConfirm', { place })}
           accessibilityLabel={`Select ${place.label}`}>
           <Text style={[styles.label, { color: colors.text }]}>{place.label}</Text>
@@ -83,6 +98,7 @@ export function ManualLocationScreen() {
 }
 
 const styles = StyleSheet.create({
+  resultCard: { marginBottom: spacing.md },
   card: { marginBottom: spacing.lg },
   label: { ...typography.bodyStrong },
   meta: { ...typography.caption, marginTop: spacing.xs, marginBottom: spacing.sm },

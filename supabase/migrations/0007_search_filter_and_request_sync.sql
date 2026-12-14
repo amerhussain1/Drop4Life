@@ -243,3 +243,286 @@ from public.donor_contact_requests c
 where c.request_id = r.id
   and r.status = 'pending'
   and c.status in ('accepted', 'declined', 'cancelled');
+
+-- ---------------------------------------------------------------------------
+-- Hardening found in the same review (idempotent).
+
+-- A blood request cannot be inserted directly as completed/accepted.
+drop policy if exists "requests_insert_recipient" on public.blood_requests;
+create policy "requests_insert_recipient" on public.blood_requests
+for insert to authenticated
+with check (auth.uid() = recipient_id and status = 'pending');
+
+-- Contact insert: pending, no phone consent, not to yourself.
+drop policy if exists "contacts_insert_recipient" on public.donor_contact_requests;
+create policy "contacts_insert_recipient" on public.donor_contact_requests
+for insert to authenticated with check (
+  auth.uid() = recipient_id
+  and donor_id <> recipient_id
+  and phone_shared = false
+  and status = 'pending'
+  and exists (
+    select 1 from public.blood_requests r
+    where r.id = request_id and r.recipient_id = auth.uid() and r.status = 'pending'
+  )
+);
+
+-- Donor may also revoke phone sharing after accepting; recipient may cancel
+-- a pending contact. Exact transitions are enforced by the guard trigger.
+drop policy if exists "contacts_update_donor_response" on public.donor_contact_requests;
+create policy "contacts_update_donor_response" on public.donor_contact_requests
+for update to authenticated
+using (auth.uid() = donor_id and status in ('pending', 'accepted'))
+with check (
+  auth.uid() = donor_id
+  and status in ('accepted', 'declined')
+  and (status = 'accepted' or phone_shared = false)
+);
+
+create or replace function public.guard_contact_transition()
+returns trigger
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  if new.request_id <> old.request_id
+     or new.recipient_id <> old.recipient_id
+     or new.donor_id <> old.donor_id
+     or new.created_at <> old.created_at then
+    raise exception 'Contact request identity is immutable';
+  end if;
+  if old.status = 'pending' and auth.uid() = old.donor_id
+     and new.status in ('accepted', 'declined') then
+    if new.status = 'declined' then new.phone_shared := false; end if;
+  elsif old.status = 'pending' and auth.uid() = old.recipient_id
+        and new.status = 'cancelled' then
+    new.phone_shared := false;
+  elsif old.status = 'accepted' and auth.uid() = old.donor_id
+        and new.status = 'accepted' and new.phone_shared = false then
+    null; -- donor revokes phone sharing
+  elsif old.status = 'accepted' and auth.uid() = old.recipient_id
+        and new.status = 'completed' then
+    null;
+  else
+    raise exception 'Illegal contact transition % -> %', old.status, new.status;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists contact_transition_guard on public.donor_contact_requests;
+create trigger contact_transition_guard
+before update on public.donor_contact_requests
+for each row execute function public.guard_contact_transition();
+
+-- Blood-request transitions: no reopening, completion only with an accepted
+-- contact, identity immutable. The status-sync trigger above runs as
+-- security definer; auth.uid() is still the donor/recipient in that context,
+-- so allow pending -> accepted/declined/cancelled when a matching contact
+-- already has that status.
+create or replace function public.guard_blood_request_transition()
+returns trigger
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  if new.recipient_id <> old.recipient_id or new.created_at <> old.created_at then
+    raise exception 'Blood request identity is immutable';
+  end if;
+  if new.status = old.status then
+    return new;
+  end if;
+  if old.status = 'pending' and new.status in ('accepted', 'declined', 'cancelled')
+     and exists (
+       select 1 from public.donor_contact_requests c
+       where c.request_id = old.id and c.status = new.status
+     ) then
+    return new;
+  end if;
+  if old.status = 'pending' and new.status = 'cancelled'
+     and auth.uid() = old.recipient_id then
+    return new;
+  end if;
+  if old.status = 'accepted' and new.status = 'completed'
+     and auth.uid() = old.recipient_id
+     and exists (
+       select 1 from public.donor_contact_requests c
+       where c.request_id = old.id and c.status = 'accepted'
+     ) then
+    return new;
+  end if;
+  raise exception 'Illegal blood request transition % -> %', old.status, new.status;
+end;
+$$;
+drop trigger if exists blood_request_transition_guard on public.blood_requests;
+create trigger blood_request_transition_guard
+before update on public.blood_requests
+for each row execute function public.guard_blood_request_transition();
+
+-- One accepted donor per request (skipped with a notice if old duplicates
+-- exist, so this migration never fails halfway for that reason).
+do $$
+begin
+  if exists (
+    select 1 from public.donor_contact_requests
+    where status = 'accepted'
+    group by request_id having count(*) > 1
+  ) then
+    raise notice 'Duplicate accepted contacts exist; one_accepted_contact_per_request index skipped';
+  else
+    create unique index if not exists one_accepted_contact_per_request
+      on public.donor_contact_requests (request_id)
+      where status = 'accepted';
+  end if;
+end $$;
+
+-- Geography can no longer be spoofed by updating geog alone.
+drop trigger if exists user_locations_geography_trigger on public.user_locations;
+create trigger user_locations_geography_trigger
+before insert or update on public.user_locations
+for each row execute function public.sync_location_geography();
+
+-- Reviews: aggregates only (donor_id + rating), no comments/IDs exposure.
+revoke select on public.donation_reviews from authenticated;
+grant select (donor_id, rating) on public.donation_reviews to authenticated;
+
+-- Notifications: policy matches grants; donor is notified of a new request.
+drop policy if exists "notifications_all_own" on public.notifications;
+drop policy if exists "notifications_select_own" on public.notifications;
+create policy "notifications_select_own" on public.notifications
+for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "notifications_update_own" on public.notifications;
+create policy "notifications_update_own" on public.notifications
+for update to authenticated
+using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create or replace function public.notify_new_contact_request()
+returns trigger
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  insert into public.notifications (user_id, title, body)
+  values (
+    new.donor_id,
+    'New blood request',
+    'A recipient has requested your help. Open Requests to accept or decline.'
+  );
+  return new;
+end;
+$$;
+drop trigger if exists contact_request_notification on public.donor_contact_requests;
+create trigger contact_request_notification
+after insert on public.donor_contact_requests
+for each row execute function public.notify_new_contact_request();
+
+-- Username helper: p_user_id is honoured only for the caller themself.
+create or replace function public.is_username_available(
+  p_username text,
+  p_user_id uuid default null
+)
+returns boolean
+language sql stable security definer set search_path = public, pg_temp
+as $$
+  with candidate as (
+    select lower(btrim(coalesce(p_username, ''))) as name
+  )
+  select
+    name ~ '^[a-z0-9_]{3,20}$'
+    and not exists (
+      select 1 from public.profiles pr, candidate
+      where lower(pr.username) = candidate.name
+        and not (
+          p_user_id is not null
+          and auth.uid() is not null
+          and p_user_id = auth.uid()
+          and pr.id = p_user_id
+        )
+    )
+  from candidate;
+$$;
+revoke all on function public.is_username_available(text, uuid) from public, anon;
+grant execute on function public.is_username_available(text, uuid) to authenticated;
+
+-- Sign-up trigger: invalid blood-group metadata becomes null instead of
+-- failing the whole sign-up; username race retries instead of aborting.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  base_name text;
+  final_name text;
+  v_display_name text;
+  v_blood_group text;
+  attempts integer := 0;
+begin
+  base_name := left(regexp_replace(
+    lower(coalesce(new.raw_user_meta_data ->> 'username', split_part(new.email, '@', 1), 'user')),
+    '[^a-z0-9_]', '_', 'g'), 16);
+  if length(base_name) < 3 then
+    base_name := 'user_' || base_name;
+  end if;
+
+  v_display_name := coalesce(
+    nullif(new.raw_user_meta_data ->> 'full_name', ''),
+    nullif(new.raw_user_meta_data ->> 'name', ''),
+    nullif(new.raw_user_meta_data ->> 'display_name', ''),
+    'Drop4Life user'
+  );
+  v_blood_group := nullif(new.raw_user_meta_data ->> 'blood_group', '');
+  if v_blood_group not in ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') then
+    v_blood_group := null;
+  end if;
+
+  loop
+    attempts := attempts + 1;
+    final_name := case
+      when attempts = 1 then base_name
+      else left(base_name, 12) || '_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 4)
+    end;
+    begin
+      insert into public.profiles (
+        id, username, display_name, phone_number, blood_group,
+        current_mode, is_donor_available, location_mode
+      ) values (
+        new.id, final_name, left(v_display_name, 80),
+        nullif(new.raw_user_meta_data ->> 'phone_number', ''),
+        v_blood_group,
+        case when new.raw_user_meta_data ->> 'current_mode' = 'donor'
+             then 'donor' else 'recipient' end,
+        false, 'off'
+      );
+      return new;
+    exception when unique_violation then
+      if attempts >= 5 then raise; end if;
+    end;
+  end loop;
+end;
+$$;
+
+-- delete_my_data also removes reviews/exclusions/reports naming the user.
+create or replace function public.delete_my_data()
+returns void
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not authenticated';
+  end if;
+  delete from public.user_reports
+   where reporter_id = auth.uid()
+      or review_id in (
+        select id from public.donation_reviews
+        where donor_id = auth.uid() or reviewer_id = auth.uid()
+      );
+  delete from public.donation_reviews
+   where reviewer_id = auth.uid() or donor_id = auth.uid();
+  delete from public.notifications where user_id = auth.uid();
+  delete from public.recipient_donor_exclusions
+   where recipient_id = auth.uid() or donor_id = auth.uid();
+  delete from public.donor_contact_requests
+   where recipient_id = auth.uid() or donor_id = auth.uid();
+  delete from public.blood_requests where recipient_id = auth.uid();
+  delete from public.user_locations where user_id = auth.uid();
+  delete from public.profiles where id = auth.uid();
+end;
+$$;
+revoke all on function public.delete_my_data() from public, anon;
+grant execute on function public.delete_my_data() to authenticated;

@@ -79,7 +79,7 @@ export const darkColors: AppColors = {
   textMuted: '#9BA8BE',
   textInverse: '#121826',
   onPrimary: '#FFFFFF',
-  onSecondary: '#FFFFFF',
+  onSecondary: '#162033',
   success: '#4ADE80',
   successSoft: '#14301F',
   warning: '#FBBF24',

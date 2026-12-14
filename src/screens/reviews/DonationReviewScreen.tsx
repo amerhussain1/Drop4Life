@@ -28,17 +28,22 @@ export function DonationReviewScreen() {
       return;
     }
     setSaving(true);
-    const result = await reviewService.submitReview(
-      route.params.requestId,
-      route.params.donorId,
-      user.id,
-      rating,
-      comment,
-    );
-    setSaving(false);
-    Alert.alert(result.ok ? 'Feedback saved' : 'Feedback not accepted', result.message);
-    if (result.ok) {
-      navigation.goBack();
+    try {
+      const result = await reviewService.submitReview(
+        route.params.requestId,
+        route.params.donorId,
+        user.id,
+        rating,
+        comment,
+      );
+      Alert.alert(result.ok ? 'Feedback saved' : 'Feedback not accepted', result.message);
+      if (result.ok) {
+        navigation.goBack();
+      }
+    } catch {
+      Alert.alert('Feedback not accepted', 'Please check your connection and try again.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -83,6 +88,7 @@ export function DonationReviewScreen() {
           value={comment}
           onChangeText={setComment}
           multiline
+          maxLength={280}
           icon="edit"
         />
       </AppCard>

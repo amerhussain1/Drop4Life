@@ -67,14 +67,14 @@ export function EditProfileScreen() {
         <AppInput
           label="Display name"
           value={values.displayName}
-          onChangeText={v => setValue('displayName', v)}
+          onChangeText={v => setValue('displayName', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.displayName?.message}
           icon="profile"
         />
         <AppInput
           label="Username"
           value={values.username}
-          onChangeText={v => setValue('username', v.toLowerCase())}
+          onChangeText={v => setValue('username', v.toLowerCase(), { shouldValidate: true, shouldDirty: true })}
           error={errors.username?.message}
           autoCapitalize="none"
           icon="sparkle"
@@ -83,12 +83,12 @@ export function EditProfileScreen() {
         <UsernameSuggestions
           suggestions={suggestions}
           loading={checkingSuggestions}
-          onSelect={name => setValue('username', name, { shouldValidate: true })}
+          onSelect={name => setValue('username', name, { shouldValidate: true, shouldDirty: true })}
         />
         <AppInput
           label="Phone number"
           value={values.phoneNumber}
-          onChangeText={v => setValue('phoneNumber', v)}
+          onChangeText={v => setValue('phoneNumber', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.phoneNumber?.message}
           keyboardType="phone-pad"
           icon="bell"

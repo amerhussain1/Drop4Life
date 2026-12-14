@@ -15,10 +15,23 @@ export function LocationConfirmScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation<AppNavigation>();
   const route = useRoute<RouteProp<RootStackParamList, 'LocationConfirm'>>();
-  const { place } = route.params;
+  const place = route.params?.place;
   const { profile, updateProfile } = useAuth();
   const { shareManual, loading, error } = useLocation();
   const [failed, setFailed] = useState(false);
+
+  if (!place) {
+    return (
+      <Screen>
+        <AppHeader title="Confirm location" showBack />
+        <AppCard style={styles.card}>
+          <Text style={[styles.label, { color: colors.text }]}>
+            No place was selected. Go back and choose a location.
+          </Text>
+        </AppCard>
+      </Screen>
+    );
+  }
 
   const onConfirm = async () => {
     const ok = await shareManual(place);
@@ -27,10 +40,14 @@ export function LocationConfirmScreen() {
       return;
     }
     const alreadyOnboarded = Boolean(profile?.onboardingCompleted);
-    await updateProfile({
+    const updated = await updateProfile({
       onboardingCompleted: true,
       locationMode: 'manual',
     });
+    if (!updated) {
+      setFailed(true);
+      return;
+    }
     if (alreadyOnboarded) {
       // ManualLocation -> LocationConfirm were pushed on the main stack;
       // return to the screen that asked for a location.

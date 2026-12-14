@@ -9,7 +9,6 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLocation } from '../../hooks/useLocation';
 import { radius, spacing, typography, useTheme, type ThemeMode } from '../../theme';
 import type { AppNavigation } from '../../app/navigation/navigationTypes';
-import { env } from '../../utils/config';
 import { formatLocationFreshness } from '../../utils/dateTime';
 
 const APPEARANCE: Array<{ mode: ThemeMode; label: string; icon: IconName }> = [
@@ -30,7 +29,19 @@ export function SettingsScreen() {
       'This deletes your profile, location, requests and reviews from Drop4Life. Deleting your Supabase Auth account remains a manual support task.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove data', style: 'destructive', onPress: () => void deleteMyData() },
+        {
+          text: 'Remove data',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              const result = await deleteMyData();
+              Alert.alert(
+                result.ok ? 'App data removed' : 'Could not remove data',
+                result.message,
+              );
+            })();
+          },
+        },
       ],
     );
   };
@@ -131,7 +142,31 @@ export function SettingsScreen() {
           icon="search"
         />
         {location ? (
-          <AppButton title="Stop sharing and delete location" onPress={() => void stopSharing()} variant="danger" />
+          <AppButton
+            title="Stop sharing and delete location"
+            onPress={() => {
+              Alert.alert(
+                'Stop sharing location?',
+                'Your saved location will be deleted and you will no longer appear in searches.',
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  {
+                    text: 'Stop sharing',
+                    style: 'destructive',
+                    onPress: () => {
+                      void (async () => {
+                        const ok = await stopSharing();
+                        if (!ok) {
+                          Alert.alert('Could not stop sharing', 'Please try again.');
+                        }
+                      })();
+                    },
+                  },
+                ],
+              );
+            }}
+            variant="danger"
+          />
         ) : null}
         <Text style={[styles.sectionHint, { color: colors.textMuted }]}>
           Background location is not enabled in this version.
@@ -149,9 +184,6 @@ export function SettingsScreen() {
             </Text>
           </View>
         </View>
-        <Text style={[styles.meta, { color: colors.textMuted }]}>
-          Gemini assistant: {env.enableGeminiAssistant ? 'enabled' : 'disabled'}
-        </Text>
       </AppCard>
 
       <Text style={[styles.section, { color: colors.primaryStrong }]}>ACCOUNT DATA</Text>

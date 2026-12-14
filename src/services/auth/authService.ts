@@ -132,11 +132,16 @@ export const authService = {
     }
     if (!supabase) {
       const existing = await readDemoState();
-      const user = existing.user ?? demoUser(email, 'demo-local-user');
+      const sameUser =
+        existing.user &&
+        existing.user.email.toLowerCase() === email.trim().toLowerCase();
+      const user = sameUser
+        ? existing.user!
+        : demoUser(email, `demo-${Date.now()}`);
       await writeDemoState(current => ({
         ...current,
         user,
-        profile: current.profile ?? demoProfile(user),
+        profile: sameUser ? (current.profile ?? demoProfile(user)) : demoProfile(user),
       }));
       return { user };
     }
@@ -207,6 +212,13 @@ export const authService = {
   },
 
   async signOut(): Promise<void> {
+    if (!googleSignInConfigured && env.googleWebClientId) {
+      try {
+        configureGoogleSignIn(env.googleWebClientId);
+      } catch {
+        // Continue with Supabase sign-out below.
+      }
+    }
     if (googleSignInConfigured) {
       try {
         await GoogleSignin.signOut();
@@ -312,6 +324,16 @@ export const authService = {
           };
     }
 
+    if (patch.displayName !== undefined && patch.displayName.trim().length < 2) {
+      return { ok: false, reason: 'unknown', message: 'Enter your display name.' };
+    }
+    if (
+      patch.phoneNumber !== undefined &&
+      patch.phoneNumber.trim() !== '' &&
+      !/^\+?[0-9][0-9\s-]{6,18}$/.test(patch.phoneNumber.trim())
+    ) {
+      return { ok: false, reason: 'unknown', message: 'Enter a valid phone number.' };
+    }
     if (patch.username !== undefined) {
       const normalized = patch.username.trim().toLowerCase();
       if (!usernameSchema.safeParse(normalized).success) {

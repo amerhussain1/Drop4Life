@@ -1,5 +1,5 @@
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
@@ -15,6 +15,7 @@ import { spacing, typography, useTheme } from '../../theme';
 export function AvailabilityScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation<AppNavigation>();
+  const route = useRoute();
   const { profile, updateProfile } = useAuth();
   const { location, loading, error, shareGps, stopSharing, clearError } = useLocation();
   const available = Boolean(profile?.isDonorAvailable);
@@ -46,6 +47,7 @@ export function AvailabilityScreen() {
         title="Availability"
         subtitle="Control how recipients can find you"
         eyebrow="DONOR MODE"
+        showBack={route.name === 'Availability'}
       />
 
       <AppCard style={styles.card}>

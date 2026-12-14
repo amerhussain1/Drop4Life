@@ -27,7 +27,17 @@ export function HomeScreen() {
         : 'You will be able to set your availability to be discovered by recipients.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Switch', onPress: () => void switchMode(next) },
+        {
+          text: 'Switch',
+          onPress: () => {
+            void (async () => {
+              const ok = await switchMode(next);
+              if (!ok) {
+                Alert.alert('Could not switch mode', 'Check your connection and try again.');
+              }
+            })();
+          },
+        },
       ],
     );
   };
@@ -82,8 +92,8 @@ export function HomeScreen() {
           <View style={[styles.quickIcon, { backgroundColor: colors.primarySoft }]}>
             <AppIcon name="search" color={colors.primaryStrong} size={20} />
           </View>
-          <Text style={[styles.quickTitle, { color: colors.text }]}>Search</Text>
-          <Text style={[styles.quickHint, { color: colors.textMuted }]}>Find donors</Text>
+          <Text style={[styles.quickTitle, { color: colors.text }]}>{isDonor ? 'Availability' : 'Search'}</Text>
+          <Text style={[styles.quickHint, { color: colors.textMuted }]}>{isDonor ? 'Your visibility' : 'Find donors'}</Text>
         </AppCard>
         <AppCard
           style={styles.quickCard}

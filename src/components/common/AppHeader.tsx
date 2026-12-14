@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.xl },
   back: {
     alignSelf: 'flex-start',
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     borderWidth: 1,
     alignItems: 'center',

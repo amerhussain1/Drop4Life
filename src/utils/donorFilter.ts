@@ -18,7 +18,10 @@ export function toSafeDonor(raw: DonorSearchResult & Record<string, unknown>): D
     lastLocationAt: raw.lastLocationAt ?? null,
     locationSource: raw.locationSource ?? null,
     ratingCount: Number(raw.ratingCount ?? 0) || 0,
-    ratingAverage: raw.ratingAverage == null ? null : Number(raw.ratingAverage),
+    ratingAverage:
+      raw.ratingAverage == null || !Number.isFinite(Number(raw.ratingAverage))
+        ? null
+        : Number(raw.ratingAverage),
   };
 }
 

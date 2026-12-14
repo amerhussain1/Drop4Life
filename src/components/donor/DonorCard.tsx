@@ -28,7 +28,7 @@ export function DonorCard({ donor, onView }: Props) {
   }
 
   return (
-    <AppCard onPress={onView} accessibilityLabel={`View donor ${donor.displayName}`}>
+    <AppCard style={styles.card} onPress={onView} accessibilityLabel={`View donor ${donor.displayName}`}>
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
           <AppIcon name="profile" color={colors.primaryStrong} size={20} />
@@ -56,6 +56,7 @@ export function DonorCard({ donor, onView }: Props) {
 }
 
 const styles = StyleSheet.create({
+  card: { marginBottom: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
   avatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   heading: { flex: 1 },

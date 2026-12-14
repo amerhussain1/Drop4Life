@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppButton } from '../../components/common/AppButton';
 import { AppCard } from '../../components/common/AppCard';
@@ -27,9 +27,24 @@ export function GPSSetupScreen() {
       navigation.goBack();
       return;
     }
+    if (done && location) {
+      const updated = await updateProfile({ onboardingCompleted: true });
+      if (!updated) {
+        Alert.alert('Could not finish setup', 'Check your connection and try again.');
+      }
+      return;
+    }
     const ok = await shareGps();
     if (ok) {
-      await updateProfile({ onboardingCompleted: true });
+      const updated = await updateProfile({ onboardingCompleted: true });
+      if (!updated) {
+        Alert.alert(
+          'Location saved, setup not finished',
+          'Your location was saved but your profile could not be updated. Check your connection and tap Continue again.',
+        );
+        setDone(true);
+        return;
+      }
       setDone(true);
       if (alreadyOnboarded) {
         navigation.goBack();
@@ -54,7 +69,7 @@ export function GPSSetupScreen() {
       {error ? (
         <ErrorView message={error} onRetry={() => void onShare()} retryLabel="Retry GPS" />
       ) : null}
-      {error ? (
+      {!done ? (
         <AppButton
           title="Choose location manually"
           onPress={() => navigation.navigate('ManualLocation')}

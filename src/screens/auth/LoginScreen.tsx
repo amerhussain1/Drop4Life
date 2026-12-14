@@ -52,7 +52,7 @@ export function LoginScreen() {
         <AppInput
           label="Email"
           value={email}
-          onChangeText={v => setValue('email', v)}
+          onChangeText={v => setValue('email', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.email?.message}
           placeholder="you@example.com"
           keyboardType="email-address"
@@ -62,7 +62,7 @@ export function LoginScreen() {
         <AppInput
           label="Password"
           value={password}
-          onChangeText={v => setValue('password', v)}
+          onChangeText={v => setValue('password', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.password?.message}
           secureTextEntry
           autoCapitalize="none"
@@ -89,5 +89,5 @@ export function LoginScreen() {
 
 const styles = StyleSheet.create({
   error: { ...typography.caption, marginBottom: spacing.md },
-  link: { ...typography.bodyStrong, marginTop: spacing.md, textAlign: 'center' },
+  link: { ...typography.bodyStrong, marginTop: spacing.sm, textAlign: 'center', paddingVertical: spacing.md },
 });

@@ -76,7 +76,23 @@ export function ProfileScreen() {
 
       <AppButton
         title={`Switch to ${mode === 'donor' ? 'recipient' : 'donor'} mode`}
-        onPress={() => void switchMode(mode === 'donor' ? 'recipient' : 'donor')}
+        onPress={() => {
+          const next = mode === 'donor' ? 'recipient' : 'donor';
+          Alert.alert(`Switch to ${next} mode?`, 'Your donor availability stays as you set it.', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Switch',
+              onPress: () => {
+                void (async () => {
+                  const ok = await switchMode(next);
+                  if (!ok) {
+                    Alert.alert('Could not switch mode', 'Check your connection and try again.');
+                  }
+                })();
+              },
+            },
+          ]);
+        }}
         variant="outline"
         icon="arrow"
         disabled={switching}

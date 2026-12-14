@@ -48,7 +48,7 @@ export function ForgotPasswordScreen() {
         <AppInput
           label="Email"
           value={email}
-          onChangeText={v => setValue('email', v)}
+          onChangeText={v => setValue('email', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.email?.message}
           keyboardType="email-address"
           autoCapitalize="none"

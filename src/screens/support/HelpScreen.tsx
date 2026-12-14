@@ -10,12 +10,12 @@ const SECTIONS: Array<{ title: string; icon: IconName; body: string }> = [
   {
     title: 'Finding a donor',
     icon: 'search',
-    body: 'Choose Recipient mode, select your blood group, and start a search. The app begins at 5 km, expands through 10, 15, 20, 30 and 40 km up to 50 km when needed, and only shows donors inside the configured city boundary.',
+    body: 'Open Find Donors, choose blood group (compatible groups, or exact group only), city and radius in Search filters, then Apply. Only available donors inside that exact radius are shown; you can expand the radius from the results screen.',
   },
   {
     title: 'Contacting a donor',
     icon: 'bell',
-    body: 'Send a contact request. The donor can accept or decline. Phone details appear only after acceptance and donor consent. The Call button opens the Android dialer — you must place the call yourself.',
+    body: 'Send a contact request. The donor can accept or decline. Phone details appear only after acceptance and donor consent. The Call button opens your phone dialer — you must place the call yourself.',
   },
   {
     title: 'Not available today',

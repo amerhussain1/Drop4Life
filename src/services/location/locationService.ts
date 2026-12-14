@@ -61,6 +61,16 @@ export async function saveLocation(
   sharingMode: Exclude<LocationMode, 'off'>,
   place?: Pick<PlaceSelection, 'label' | 'city' | 'country'>,
 ): Promise<SavedLocation | null> {
+  if (
+    !Number.isFinite(coordinates.latitude) ||
+    !Number.isFinite(coordinates.longitude) ||
+    coordinates.latitude < -90 ||
+    coordinates.latitude > 90 ||
+    coordinates.longitude < -180 ||
+    coordinates.longitude > 180
+  ) {
+    return null;
+  }
   const capturedAt = new Date(coordinates.timestamp).toISOString();
   const location: SavedLocation = {
     userId,
@@ -122,9 +132,10 @@ export async function clearSavedLocation(userId: string): Promise<boolean> {
     await writeDemoState(current => ({ ...current, location: null }));
     return true;
   }
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('user_locations')
     .delete()
-    .eq('user_id', userId);
-  return !error;
+    .eq('user_id', userId)
+    .select('user_id');
+  return !error && Boolean(data && data.length > 0);
 }

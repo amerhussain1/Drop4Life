@@ -5,6 +5,7 @@ import { AppCard } from '../../components/common/AppCard';
 import { AppHeader } from '../../components/common/AppHeader';
 import { AppIcon } from '../../components/common/AppIcon';
 import { EmptyState } from '../../components/common/EmptyState';
+import { LoadingView } from '../../components/common/LoadingView';
 import { RequestStatusBadge } from '../../components/request/RequestStatusBadge';
 import { Screen } from '../../components/common/Screen';
 import { useAuth } from '../../hooks/useAuth';
@@ -21,16 +22,21 @@ export function RequestHistoryScreen() {
   const { user } = useAuth();
   const userId = user?.id;
   const [requests, setRequests] = useState<BloodRequest[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       (async () => {
-        if (userId) {
-          const all = await requestService.getRequests(userId);
-          if (active) {
-            setRequests(all.filter(item => !['pending', 'accepted'].includes(item.status)));
+        try {
+          if (userId) {
+            const all = await requestService.getRequests(userId);
+            if (active) {
+              setRequests(all.filter(item => !['pending', 'accepted'].includes(item.status)));
+            }
           }
+        } finally {
+          if (active) setLoading(false);
         }
       })();
       return () => {
@@ -47,12 +53,14 @@ export function RequestHistoryScreen() {
         eyebrow="PAST ACTIVITY"
         showBack
       />
-      {requests.length === 0 ? (
+      {loading ? <LoadingView message="Loading history…" /> : null}
+      {!loading && requests.length === 0 ? (
         <EmptyState title="No history yet" message="Finished requests will be listed here." icon="requests" />
       ) : null}
       {requests.map(request => (
         <AppCard
           key={request.id}
+          style={styles.card}
           onPress={() => navigation.navigate('RequestDetails', { requestId: request.id })}
           accessibilityLabel={`Open request from ${formatTimestamp(request.createdAt)}`}>
           <View style={styles.row}>
@@ -76,6 +84,7 @@ export function RequestHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
+  card: { marginBottom: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   iconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },

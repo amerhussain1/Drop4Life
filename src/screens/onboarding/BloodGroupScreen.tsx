@@ -41,6 +41,7 @@ export function BloodGroupScreen() {
         title="Blood group"
         subtitle="Used to show you in the correct search results"
         eyebrow="STEP 2 OF 3"
+        showBack
       />
       <AppCard>
         <BloodGroupPicker value={bloodGroup} onChange={setBloodGroup} />

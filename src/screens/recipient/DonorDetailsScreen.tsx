@@ -74,10 +74,10 @@ export function DonorDetailsScreen() {
                   'Request created, contact not sent',
                   'Open Requests to see it, or try sending again. The donor has not been notified yet.',
                 );
-                navigation.navigate('RequestDetails', { requestId: request.id });
+                navigation.replace('RequestDetails', { requestId: request.id });
                 return;
               }
-              navigation.navigate('RequestDetails', { requestId: request.id });
+              navigation.replace('RequestDetails', { requestId: request.id });
               } finally {
                 setSending(false);
               }

@@ -35,7 +35,7 @@ export function SignUpScreen() {
       email: '',
       password: '',
       phoneNumber: '',
-      bloodGroup: 'O+',
+      bloodGroup: undefined as unknown as SignUpForm['bloodGroup'],
       currentMode: 'recipient',
     },
   });
@@ -71,14 +71,14 @@ export function SignUpScreen() {
         <AppInput
           label="Display name"
           value={values.displayName}
-          onChangeText={v => setValue('displayName', v)}
+          onChangeText={v => setValue('displayName', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.displayName?.message}
           icon="profile"
         />
         <AppInput
           label="Username"
           value={values.username}
-          onChangeText={v => setValue('username', v)}
+          onChangeText={v => setValue('username', v.toLowerCase(), { shouldValidate: true, shouldDirty: true })}
           error={errors.username?.message}
           autoCapitalize="none"
           icon="sparkle"
@@ -86,7 +86,7 @@ export function SignUpScreen() {
         <AppInput
           label="Email"
           value={values.email}
-          onChangeText={v => setValue('email', v)}
+          onChangeText={v => setValue('email', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.email?.message}
           keyboardType="email-address"
           autoCapitalize="none"
@@ -95,7 +95,7 @@ export function SignUpScreen() {
         <AppInput
           label="Password"
           value={values.password}
-          onChangeText={v => setValue('password', v)}
+          onChangeText={v => setValue('password', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.password?.message}
           secureTextEntry
           autoCapitalize="none"
@@ -104,16 +104,16 @@ export function SignUpScreen() {
         <AppInput
           label="Phone number"
           value={values.phoneNumber}
-          onChangeText={v => setValue('phoneNumber', v)}
+          onChangeText={v => setValue('phoneNumber', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.phoneNumber?.message}
           keyboardType="phone-pad"
           icon="location"
         />
         <BloodGroupPicker
-          value={values.bloodGroup}
-          onChange={group => setValue('bloodGroup', group)}
+          value={values.bloodGroup ?? null}
+          onChange={group => setValue('bloodGroup', group, { shouldValidate: true, shouldDirty: true })}
         />
-        <ModePicker value={values.currentMode} onChange={mode => setValue('currentMode', mode)} />
+        <ModePicker value={values.currentMode} onChange={mode => setValue('currentMode', mode, { shouldValidate: true, shouldDirty: true })} />
       </AppCard>
       <SafetyNotice compact />
       {serverError ? <Text style={[styles.error, { color: colors.error }]}>{serverError}</Text> : null}

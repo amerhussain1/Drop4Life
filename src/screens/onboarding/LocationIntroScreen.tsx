@@ -29,7 +29,18 @@ export function LocationIntroScreen() {
         {
           text: 'Skip',
           onPress: () => {
-            void updateProfile({ onboardingCompleted: true, locationMode: 'off' });
+            void (async () => {
+              const updated = await updateProfile({
+                onboardingCompleted: true,
+                locationMode: 'off',
+              });
+              if (!updated) {
+                Alert.alert(
+                  'Could not finish setup',
+                  'Check your connection and try Skip again.',
+                );
+              }
+            })();
           },
         },
       ],
@@ -42,6 +53,7 @@ export function LocationIntroScreen() {
         title="Your location"
         subtitle="You control what is shared and when"
         eyebrow="STEP 3 OF 3"
+        showBack
       />
       <AppCard style={styles.card}>
         <Text style={[styles.body, { color: colors.text }]}>

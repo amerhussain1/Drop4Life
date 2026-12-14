@@ -52,7 +52,7 @@ function safeAnswer(text: string): boolean {
     text.trim().length <= 300 &&
     !/\d{1,3}\s*%/.test(text) &&
     !/\b(compatible|safe to transfuse|medically fit)\b/i.test(text) &&
-    !/[@+]/.test(text) &&
+    !/[^\s@]+@[^\s@]+/.test(text) &&
     !/-?\d{1,3}\.\d{4,}/.test(text)
   );
 }
@@ -60,6 +60,9 @@ function safeAnswer(text: string): boolean {
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+  if (req.method !== 'POST') {
+    return json({ error: 'Method not allowed' }, 405);
   }
   try {
     const authHeader = req.headers.get('Authorization');
@@ -94,7 +97,7 @@ Deno.serve(async (req: Request) => {
 
     const model = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash';
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },

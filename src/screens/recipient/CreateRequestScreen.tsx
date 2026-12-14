@@ -30,7 +30,7 @@ export function CreateRequestScreen() {
   } = useForm<CreateRequestForm>({
     resolver: zodResolver(createRequestSchema),
     defaultValues: {
-      bloodGroup: profile?.bloodGroup ?? 'O+',
+      bloodGroup: (profile?.bloodGroup ?? undefined) as CreateRequestForm['bloodGroup'],
       urgency: 'routine',
       destinationArea: '',
       note: '',
@@ -50,7 +50,7 @@ export function CreateRequestScreen() {
       Alert.alert('Could not create request', 'Please try again.');
       return;
     }
-    navigation.navigate('RequestDetails', { requestId: request.id });
+    navigation.replace('RequestDetails', { requestId: request.id });
   });
 
   return (
@@ -63,8 +63,8 @@ export function CreateRequestScreen() {
       />
       <AppCard>
         <BloodGroupPicker
-          value={values.bloodGroup}
-          onChange={group => setValue('bloodGroup', group)}
+          value={values.bloodGroup ?? null}
+          onChange={group => setValue('bloodGroup', group, { shouldValidate: true, shouldDirty: true })}
           label="Blood group needed"
         />
         <View style={styles.urgencyBlock}>
@@ -77,7 +77,7 @@ export function CreateRequestScreen() {
               <AppButton
                 key={urgency}
                 title={urgency.charAt(0).toUpperCase() + urgency.slice(1)}
-                onPress={() => setValue('urgency', urgency)}
+                onPress={() => setValue('urgency', urgency, { shouldValidate: true, shouldDirty: true })}
                 variant={values.urgency === urgency ? 'primary' : 'outline'}
                 fullWidth={false}
                 style={styles.urgencyButton}
@@ -89,14 +89,14 @@ export function CreateRequestScreen() {
         <AppInput
           label="Hospital or collection area"
           value={values.destinationArea}
-          onChangeText={v => setValue('destinationArea', v)}
+          onChangeText={v => setValue('destinationArea', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.destinationArea?.message}
           icon="location"
         />
         <AppInput
           label="Short note (optional)"
           value={values.note ?? ''}
-          onChangeText={v => setValue('note', v)}
+          onChangeText={v => setValue('note', v, { shouldValidate: true, shouldDirty: true })}
           error={errors.note?.message}
           multiline
           icon="edit"

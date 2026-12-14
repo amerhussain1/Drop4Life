@@ -1,4 +1,4 @@
-import type { NavigationProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { PlaceSelection, DonorSearchResult } from '../../types/donor';
 import type { BloodGroup } from '../../types/app';
 
@@ -53,6 +53,6 @@ export type RootStackParamList = {
   Safety: undefined;
 };
 
-export type AppNavigation = NavigationProp<RootStackParamList>;
+export type AppNavigation = NativeStackNavigationProp<RootStackParamList>;
 
 export type TabName = 'Home' | 'Search' | 'Requests' | 'Profile';

@@ -10,7 +10,7 @@ const SECTIONS: Array<{ title: string; icon: IconName; body: string }> = [
   {
     title: 'What the app does not do',
     icon: 'shield',
-    body: 'It does not verify donors, diagnose conditions, decide blood compatibility, book donations, guarantee availability, or provide emergency services. It does not calculate medical scores or travel-time estimates.',
+    body: 'It does not verify donors, diagnose conditions, confirm blood compatibility or eligibility, book donations, guarantee availability, or provide emergency services. It does not calculate medical scores or travel-time estimates.',
   },
   {
     title: 'Safe contacting',
@@ -20,7 +20,7 @@ const SECTIONS: Array<{ title: string; icon: IconName; body: string }> = [
   {
     title: 'Feedback',
     icon: 'sparkle',
-    body: "A rating is based only on a recipient's report for a specific request. A donor who declines or is unavailable is never penalised. Abusive reviews can be reported.",
+    body: "A rating is based only on a recipient's report for a specific request. A donor who declines or is unavailable is never penalised.",
   },
 ];
 

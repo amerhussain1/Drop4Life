@@ -87,6 +87,7 @@ export function DonorResultsScreen() {
         title="Find donors"
         subtitle={filterSummary}
         eyebrow="SEARCH RESULTS"
+        showBack={route.name === 'DonorResults'}
       />
       {isDemoMode ? (
         <EmptyState

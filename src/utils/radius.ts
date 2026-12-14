@@ -10,7 +10,7 @@ export function clampRadius(radiusKm: number, maximum = MAX_RADIUS_KM): number {
   if (!Number.isFinite(radiusKm) || radiusKm <= 0) {
     return FIRST_RADIUS_KM;
   }
-  return Math.min(Math.round(radiusKm), maximum);
+  return Math.max(1, Math.min(Math.round(radiusKm), maximum));
 }
 
 /** Returns the next configured radius, or null once the maximum is reached. */

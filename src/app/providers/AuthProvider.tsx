@@ -48,16 +48,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const sessionUser = await authService.getSession();
-      if (!mounted) {
-        return;
-      }
-      setUser(sessionUser);
-      if (sessionUser) {
-        await refreshProfile(sessionUser.id);
-      }
-      if (mounted) {
-        setLoading(false);
+      try {
+        const sessionUser = await authService.getSession();
+        if (!mounted) return;
+        setUser(sessionUser);
+        if (sessionUser) {
+          await refreshProfile(sessionUser.id);
+        }
+      } catch {
+        if (mounted) {
+          setUser(null);
+          setProfile(null);
+        }
+      } finally {
+        if (mounted) setLoading(false);
       }
     })();
 
@@ -79,11 +83,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           : null;
         setUser(nextUser);
-        setLoading(false);
         if (nextUser) {
-          void refreshProfile(nextUser.id);
+          // Keep splash until profile resolves so existing users do not
+          // flash into onboarding.
+          setLoading(true);
+          void refreshProfile(nextUser.id).finally(() => setLoading(false));
         } else {
           setProfile(null);
+          setLoading(false);
         }
       });
       unsubscribe = data.subscription.unsubscribe;

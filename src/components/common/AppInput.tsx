@@ -14,6 +14,10 @@ interface Props {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   multiline?: boolean;
   icon?: IconName;
+  maxLength?: number;
+  returnKeyType?: 'done' | 'next' | 'search' | 'go';
+  onSubmitEditing?: () => void;
+  autoComplete?: 'email' | 'password' | 'name' | 'tel' | 'off';
 }
 
 export function AppInput({
@@ -27,6 +31,10 @@ export function AppInput({
   autoCapitalize = 'sentences',
   multiline = false,
   icon,
+  maxLength,
+  returnKeyType,
+  onSubmitEditing,
+  autoComplete,
 }: Props) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -67,9 +75,17 @@ export function AppInput({
             multiline && styles.multiline,
           ]}
           value={value}
+          maxLength={maxLength}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          autoComplete={autoComplete}
         />
       </View>
-      {error ? <Text style={[styles.error, { color: colors.error }]}>{error}</Text> : null}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.error, { color: colors.error }]}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }

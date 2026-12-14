@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   container: { marginBottom: spacing.lg },
   label: { ...typography.bodyStrong, marginBottom: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minHeight: 44, justifyContent: 'center' },
   chipText: { ...typography.caption },
   note: { ...typography.caption, marginTop: spacing.sm },
   pressed: { opacity: 0.7 },

@@ -49,8 +49,11 @@ export const requestService = {
     requestId: string,
     recipientId: string,
     donorId: string,
-    phoneShared: boolean,
+    _phoneShared?: boolean,
   ): Promise<ContactRequest | null> {
+    // Phone consent is the donor's decision on acceptance, never the
+    // recipient's at creation time.
+    const phoneShared = false;
     if (!supabase) {
       const contact: ContactRequest = {
         id: `demo-contact-${Date.now()}`,
@@ -126,6 +129,28 @@ export const requestService = {
       .select('id');
     // Blood-request status is synced by the 0007 trigger. No row updated
     // means the request was already answered/cancelled — not a success.
+    return !error && Boolean(data && data.length > 0);
+  },
+
+  async revokePhoneSharing(contactId: string, donorId: string): Promise<boolean> {
+    if (!supabase) {
+      await writeDemoState(current => ({
+        ...current,
+        contactRequests: current.contactRequests.map(item =>
+          item.id === contactId && item.donorId === donorId
+            ? { ...item, phoneShared: false }
+            : item,
+        ),
+      }));
+      return true;
+    }
+    const { data, error } = await supabase
+      .from('donor_contact_requests')
+      .update({ phone_shared: false })
+      .eq('id', contactId)
+      .eq('donor_id', donorId)
+      .eq('status', 'accepted')
+      .select('id');
     return !error && Boolean(data && data.length > 0);
   },
 

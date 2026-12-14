@@ -31,12 +31,16 @@ export function RequestDetailsScreen() {
   const [contact, setContact] = useState<ContactRequest | null>(null);
   const [phone, setPhone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!userId || !requestId) {
       setLoading(false);
       return;
     }
+    try {
+      setLoadError(null);
     const requests = await requestService.getRequests(userId);
     const found = requests.find(item => item.id === requestId) ?? null;
     setRequest(found);
@@ -48,7 +52,11 @@ export function RequestDetailsScreen() {
     } else {
       setPhone(null);
     }
-    setLoading(false);
+    } catch {
+      setLoadError('This request could not be loaded. Check your connection.');
+    } finally {
+      setLoading(false);
+    }
   }, [userId, requestId]);
 
   useFocusEffect(
@@ -64,12 +72,14 @@ export function RequestDetailsScreen() {
     if (!contact || !user) {
       return;
     }
+    if (busy) return;
+    setBusy(true);
     const ok = await requestService.respondToRequest(
       contact.id,
       user.id,
       response,
       sharePhone,
-    );
+    ).finally(() => setBusy(false));
     Alert.alert(
       ok ? 'Response sent' : 'Could not respond',
       ok ? 'The request status has been updated.' : 'Please try again.',
@@ -120,7 +130,13 @@ export function RequestDetailsScreen() {
     return (
       <Screen>
         <AppHeader title="Request details" showBack />
-        <ErrorView message="This request could not be found." />
+        <ErrorView
+          message={loadError ?? 'This request could not be found.'}
+          onRetry={() => {
+            setLoading(true);
+            void load();
+          }}
+        />
       </Screen>
     );
   }
@@ -179,7 +195,18 @@ export function RequestDetailsScreen() {
               <Text style={[styles.value, { color: colors.text }]}>{contact.phoneShared ? 'yes' : 'no'}</Text>
             </View>
             {phone ? (
-              <AppButton title={`Call ${phone}`} onPress={() => void openDialer(phone)} icon="bell" />
+              <AppButton
+                title={`Call ${phone}`}
+                onPress={() => {
+                  void (async () => {
+                    const opened = await openDialer(phone);
+                    if (!opened) {
+                      Alert.alert('Could not open dialer', `Please dial ${phone} manually.`);
+                    }
+                  })();
+                }}
+                icon="bell"
+              />
             ) : (
               <View style={[styles.hint, { backgroundColor: colors.backgroundAlt }]}>
                 <AppIcon name="shield" color={colors.textMuted} size={16} />
@@ -192,28 +219,71 @@ export function RequestDetailsScreen() {
               <View style={styles.actions}>
                 <AppButton
                   title="Accept and share my phone"
+                  loading={busy}
+                  disabled={busy}
                   onPress={() => void respond('accepted', true)}
                   icon="check"
                 />
                 <AppButton
                   title="Accept without sharing phone"
+                  disabled={busy}
                   onPress={() => void respond('accepted', false)}
                   variant="secondary"
                   icon="shield"
                 />
-                <AppButton title="Decline request" onPress={() => void respond('declined')} variant="outline" icon="shield" />
+                <AppButton title="Decline request" onPress={() => void respond('declined')} variant="outline" icon="shield" disabled={busy} />
               </View>
+            ) : null}
+            {isDonorForRequest && contact.status === 'accepted' && contact.phoneShared ? (
+              <AppButton
+                title="Stop sharing my phone"
+                disabled={busy}
+                onPress={() => {
+                  void (async () => {
+                    if (!user) return;
+                    setBusy(true);
+                    const ok = await requestService
+                      .revokePhoneSharing(contact.id, user.id)
+                      .finally(() => setBusy(false));
+                    Alert.alert(
+                      ok ? 'Phone sharing stopped' : 'Could not stop sharing',
+                      ok
+                        ? 'The recipient can no longer see your phone number for this request.'
+                        : 'Please try again.',
+                    );
+                    await load();
+                  })();
+                }}
+                variant="outline"
+                icon="shield"
+              />
             ) : null}
             {isRecipient && contact.status === 'pending' ? (
               <AppButton
                 title="Cancel request"
+                disabled={busy}
                 onPress={() => {
-                  void (async () => {
-                    if (contact && user) {
-                      await requestService.cancelContactRequest(contact.id, user.id);
-                      await load();
-                    }
-                  })();
+                  Alert.alert('Cancel this request?', 'The donor will no longer be able to accept it.', [
+                    { text: 'Keep request', style: 'cancel' },
+                    {
+                      text: 'Cancel request',
+                      style: 'destructive',
+                      onPress: () => {
+                        void (async () => {
+                          if (contact && user) {
+                            setBusy(true);
+                            const ok = await requestService
+                              .cancelContactRequest(contact.id, user.id)
+                              .finally(() => setBusy(false));
+                            if (!ok) {
+                              Alert.alert('Could not cancel', 'It may already have been answered. Reopen this screen to refresh.');
+                            }
+                            await load();
+                          }
+                        })();
+                      },
+                    },
+                  ]);
                 }}
                 variant="danger"
               />
