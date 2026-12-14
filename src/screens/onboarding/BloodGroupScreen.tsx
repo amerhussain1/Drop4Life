@@ -47,7 +47,7 @@ export function BloodGroupScreen() {
         <View style={styles.note}>
           <AppIcon name="shield" color={colors.textMuted} size={16} />
           <Text style={[styles.noteText, { color: colors.textMuted }]}>
-            Your blood group is never used by AI to decide compatibility.
+            Search shows compatible groups (or exact group only, if you choose). Hospital staff must confirm compatibility; AI never decides it.
           </Text>
         </View>
       </AppCard>
